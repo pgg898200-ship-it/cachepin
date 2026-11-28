@@ -68,6 +68,8 @@ auto misses_at_1ms = policies.at(1000).group_misses;
 
 Across 10 million generated leaves and 16,384 delays, one worker ingested 85.2 million leaves/s and finalized in 0.147 ms on the test host. This includes generation and excludes CSV, network and service execution. The 200,000-leaf comparison measured 0.918 ms for a fresh 1,024-delay curve versus 409.780 ms for direct replay and 15.756 ms for sort-and-scan from scratch. A prebuilt sorted index wins on repeated queries. Direct replay wins for a single delay. A tuned full-domain histogram won a separate cold build by 1.20× with 33.5× the raw index memory on that workload. [All benchmark code, timings and crossover cases](benchmarks/README.md)
 
+For a primary-only Jaeger export with staggered child dispatches, [check whether a hedge can still meet the fanout join deadline](integrations/jaeger-fanout.md). This source adapter retains the child offsets and bounds the unknown backup times.
+
 ## I only have Prometheus buckets
 
 For a shadow run that recorded both replicas on every request, export the classic histogram counts to bound misses and extra launches. On the GPUHedge holdout, a 10 s timer required exactly 11 launches, but the buckets allowed zero to six deadline misses. [Run the saved Prometheus example](integrations/prometheus.md)

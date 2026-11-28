@@ -45,11 +45,14 @@ external/moss.py
 external/results.json
 external/test_moss.py
 integrations/README.md
+integrations/jaeger-fanout.md
+integrations/jaeger_fanout.py
 integrations/moss-prometheus.json
 integrations/otlp.py
 integrations/prometheus.md
 integrations/prometheus_bounds.py
 integrations/race.otlp.jsonl
+integrations/test_jaeger_fanout.py
 integrations/test_otlp.py
 integrations/test_prometheus_bounds.py
 packages/racecurve_tools-0.2.0-py3-none-any.whl
