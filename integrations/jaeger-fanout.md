@@ -2,14 +2,16 @@
 
 Run this check on Jaeger JSON from a primary-only workload when you know the parent waits for all selected children. The adapter preserves each dispatch offset from the parent's start and reports the possible time of the **last required child completion**. Parent processing after that join can take additional time.
 
+Install the wheel for the `racecurve-jaeger` command. It accepts a Jaeger JSON file or `-` for standard input.
+
 ## Reproduce an upstream fixture
 
-This example uses Jaeger UI's Apache-2.0 test fixture for overlapping child spans. The fixture supplies primary timings. The 16 µs deadline and backup timers are analysis inputs chosen for this example. From the Racecurve source root, run:
+This example uses Jaeger UI's Apache-2.0 test fixture for overlapping child spans. The fixture supplies primary timings. The 16 µs deadline and backup timers are analysis inputs chosen for this example. After installing the wheel, run the commands below. From a source checkout, `python3 integrations/jaeger_fanout.py` provides the same interface.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jaegertracing/jaeger-ui/9710621f41b120d513c75e35381fe15f5005bb7e/packages/jaeger-ui/src/components/TracePage/TraceStatistics/tableValuesTestTrace/traceWithThreeShortOverlappingChildren.json -o children.json
 echo '94bfc7a188eedae6090e0f4f66966b7540272ff6cae0d155c978ca876e792b68  children.json' | sha256sum -c -
-python3 integrations/jaeger_fanout.py children.json --parent-operation send --deadline-us 16 --delay-us 0 3 4 6 12
+racecurve-jaeger children.json --parent-operation send --deadline-us 16 --delay-us 0 3 4 6 12
 ```
 
 The three children start at 3, 9 and 13 µs and run for 12, 8 and 6 µs. Timing them from a common zero would put the primary-only join at 12 µs, inside the deadline. The timestamps put it at 19 µs. The parent itself ends at 36 µs. [Upstream fixture](https://github.com/jaegertracing/jaeger-ui/blob/9710621f41b120d513c75e35381fe15f5005bb7e/packages/jaeger-ui/src/components/TracePage/TraceStatistics/tableValuesTestTrace/traceWithThreeShortOverlappingChildren.json) · [Upstream license](https://github.com/jaegertracing/jaeger-ui/blob/9710621f41b120d513c75e35381fe15f5005bb7e/LICENSE)

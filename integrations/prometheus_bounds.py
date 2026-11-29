@@ -5,7 +5,6 @@ from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 import json
 import math
-from pathlib import Path
 
 
 def nonnegative_seconds(value):
@@ -75,15 +74,15 @@ def query(primary, backup, deadline, delay):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("vector", type=Path, help="Prometheus /api/v1/query JSON response")
+    parser.add_argument("vector", type=argparse.FileType("r", encoding="utf-8"), help="file or - for stdin: Prometheus /api/v1/query JSON response")
     parser.add_argument("--deadline-s", required=True, type=nonnegative_seconds)
     parser.add_argument("--delay-s", nargs="+", required=True, metavar="SECONDS")
     args = parser.parse_args()
     try:
-        primary, backup = read_histograms(json.loads(args.vector.read_text()))
+        primary, backup = read_histograms(json.load(args.vector))
         rows = [dict(delay_s=d, **query(primary, backup, args.deadline_s, nonnegative_seconds(d)))
                 for d in args.delay_s]
-    except (OSError, ValueError, KeyError, TypeError, InvalidOperation) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, InvalidOperation) as exc:
         parser.exit(2, f"invalid histogram input: {exc}\n")
     print(json.dumps(rows, indent=2))
 

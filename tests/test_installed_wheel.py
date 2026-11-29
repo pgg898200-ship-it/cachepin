@@ -1,0 +1,52 @@
+"""Install a release wheel offline and check its public commands from an empty directory."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import venv
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("wheel", type=Path)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        environment = work / "env"
+        venv.EnvBuilder(with_pip=True).create(environment)
+        scripts = environment / ("Scripts" if sys.platform == "win32" else "bin")
+        subprocess.run([scripts / "python", "-m", "pip", "install", "--no-index", "--no-deps",
+                        args.wheel.resolve()], cwd=work, check=True)
+
+        def run(name, *arguments, data=None):
+            return subprocess.check_output([scripts / name, *arguments], input=data, text=True, cwd=work)
+
+        demo = json.loads(run("racecurve-demo"))
+        assert (demo["delay_us"], demo["holdout"]["slo_misses"], demo["holdout"]["backup_launches"]) == (1177, 0, 42)
+        observations = run("racecurve-otlp", ROOT / "integrations/race.otlp.jsonl")
+        bounds = json.loads(run("racecurve-bounds", "-", "--slo-us", "10", "--delay-us", "15", data=observations))
+        assert bounds["queries"][0]["backup_launches"] == [0, 1]
+        vector = ROOT / "integrations/moss-prometheus.json"
+        options = ["--deadline-s", "60", "--delay-s", "10"]
+        histogram = run("racecurve-prometheus", vector, *options)
+        assert histogram == run("racecurve-prometheus", "-", *options, data=vector.read_text())
+        assert json.loads(histogram) == [dict(delay_s="10", requests=36, backup_launches=[11, 11], slo_misses=[0, 6])]
+
+        parent = dict(traceID="t", spanID="p", operationName="join", startTime=0, duration=20, references=[])
+        child = dict(parent, spanID="c", operationName="child", startTime=13, duration=6,
+                     references=[dict(traceID="t", spanID="p", refType="CHILD_OF")])
+        path = work / "trace.json"
+        path.write_text(json.dumps(dict(traceID="t", spans=[parent, child])))
+        options = ["--parent-operation", "join", "--deadline-us", "16", "--delay-us", "4"]
+        fanout = run("racecurve-jaeger", path, *options)
+        assert fanout == run("racecurve-jaeger", "-", *options, data=path.read_text())
+        assert json.loads(fanout)["queries"][0]["sum_join_us"] == [17, 19]
+    print("All five installed commands reproduced their expected results.")
+
+
+if __name__ == "__main__":
+    main()

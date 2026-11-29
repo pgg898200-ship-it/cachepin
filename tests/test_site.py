@@ -20,7 +20,7 @@ class SourceDownloadTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             work = Path(tmp)
             original = build(ROOT, work / "site")
-            wheel = next((ROOT / "packages").glob("racecurve_tools-0.2.0-*.whl"))
+            wheel = next((ROOT / "packages").glob("racecurve_tools-0.3.0-*.whl"))
             wheel_bytes = wheel.read_bytes()
             self.assertEqual((original.parent / wheel.name).read_bytes(), wheel_bytes)
             checksums = (original.parent / "SHA256SUMS").read_text().splitlines()

@@ -56,6 +56,7 @@ integrations/test_jaeger_fanout.py
 integrations/test_otlp.py
 integrations/test_prometheus_bounds.py
 packages/racecurve_tools-0.2.0-py3-none-any.whl
+packages/racecurve_tools-0.3.0-py3-none-any.whl
 packaging/README.md
 packaging/build_site.py
 packaging/build_wheel.py
@@ -71,6 +72,7 @@ tests/reference.hpp
 tests/test.cpp
 tests/test_cli.py
 tests/test_demo.py
+tests/test_installed_wheel.py
 tests/test_site.py
 tests/test_web.cjs
 web/app.js

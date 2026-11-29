@@ -1,7 +1,6 @@
 """Replay an all-of join of primary spans, retaining parent-relative dispatch offsets."""
 import argparse
 import json
-from pathlib import Path
 
 
 def nonnegative(value):
@@ -71,7 +70,7 @@ def replay(groups, deadline, delay):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("trace", type=Path, help="Jaeger JSON trace or query response")
+    parser.add_argument("trace", type=argparse.FileType("r", encoding="utf-8"), help="file or - for stdin: Jaeger JSON trace or query response")
     parser.add_argument("--parent-operation", required=True)
     parser.add_argument("--child-operation", action="append", default=[],
                         help="include this direct child operation; default includes all")
@@ -82,7 +81,7 @@ def main():
         nonnegative(args.deadline_us)
         for delay in args.delay_us:
             nonnegative(delay)
-        groups = groups_from(json.loads(args.trace.read_text()), args.parent_operation, args.child_operation)
+        groups = groups_from(json.load(args.trace), args.parent_operation, args.child_operation)
         joins = [max(t + p for t, p in group) for group in groups]
         print(json.dumps({"groups": len(groups), "leaves": sum(map(len, groups)),
                           "primary_only": {"join_misses": sum(t > args.deadline_us for t in joins),

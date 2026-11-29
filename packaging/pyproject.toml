@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "racecurve-tools"
-version = "0.2.0"
+version = "0.3.0"
 requires-python = ">=3.10"
 description = "Replay delayed backup requests from paired timings or cancellation-censored traces."
 readme = "README.md"
@@ -15,6 +15,8 @@ dependencies = []
 Demo = "https://huggingface.co/spaces/pgg-engineering/racecurve"
 
 [project.scripts]
+racecurve-prometheus = "racecurve_tools.prometheus_bounds:main"
+racecurve-jaeger = "racecurve_tools.jaeger_fanout:main"
 racecurve-bounds = "racecurve_tools.bounds:main"
 racecurve-otlp = "racecurve_tools.otlp:main"
 racecurve-demo = "racecurve_tools.demo:main"
