@@ -23,7 +23,7 @@ python3 -m pip install https://raw.githubusercontent.com/pgg898200-ship-it/cache
 racecurve-demo your-paired-trace.csv --slo-us 6000 --budget-pct 25
 ```
 
-Version 0.3.0 also installs `racecurve-prometheus` for complete shadow histograms and `racecurve-jaeger` for primary-only fanout traces. Both accept a JSON file or `-` for standard input.
+Version 0.3.0 also installs `racecurve-prometheus` for complete shadow histograms and `racecurve-jaeger` for legacy primary-only Jaeger fanout traces. For Jaeger v3 GetTrace or OTLP JSON, use the [source reader with integer nanoseconds](integrations/jaeger-fanout.md#replay-a-jaeger-v3-trace). Both installed commands accept a JSON file or `-` for standard input.
 
 The wheel includes the example and requires only the Python standard library at runtime. For complete pairs, use the CSV header `primary_us,backup_us` and put one logical request on each row. Preserve each pair, including shared slowdowns. Two independently sampled latency histograms lose that information.
 

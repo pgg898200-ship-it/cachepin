@@ -47,6 +47,7 @@ external/test_moss.py
 integrations/README.md
 integrations/jaeger-fanout.md
 integrations/jaeger_fanout.py
+integrations/jaeger_v3_fanout.py
 integrations/moss-prometheus.json
 integrations/otlp.py
 integrations/prometheus.md

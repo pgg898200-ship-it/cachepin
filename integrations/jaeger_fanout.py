@@ -9,6 +9,13 @@ def nonnegative(value):
     return value
 
 
+def child_interval(parent_start, parent_duration, child_start, child_duration):
+    offset = child_start - parent_start
+    if offset < 0 or offset + child_duration > parent_duration:
+        raise ValueError("child extends outside its parent; check clocks and join semantics")
+    return offset, child_duration
+
+
 def groups_from(export, parent_operation, child_operations=()):
     if export.get("errors"):
         raise ValueError("Jaeger returned trace errors")
@@ -37,11 +44,9 @@ def groups_from(export, parent_operation, child_operations=()):
                 raise ValueError("selected child has ambiguous parentage")
             pid = matches[0]
             parent = parents[pid]
-            offset = nonnegative(span["startTime"]) - nonnegative(parent["startTime"])
-            duration = nonnegative(span["duration"])
-            if offset < 0 or offset + duration > nonnegative(parent["duration"]):
-                raise ValueError("child extends outside its parent; check clocks and join semantics")
-            children[pid].append((offset, duration))
+            children[pid].append(child_interval(
+                nonnegative(parent["startTime"]), nonnegative(parent["duration"]),
+                nonnegative(span["startTime"]), nonnegative(span["duration"])))
         for pid, group in children.items():
             if not group:
                 raise ValueError(f"parent {pid} has no selected direct children")
@@ -51,7 +56,7 @@ def groups_from(export, parent_operation, child_operations=()):
     return groups
 
 
-def replay(groups, deadline, delay):
+def replay(groups, deadline, delay, *, unit="us"):
     earliest_sum = primary_sum = possible_misses = certain_misses = launches = 0
     for group in groups:
         # A zero-duration backup is the attainable lower endpoint. An
@@ -63,9 +68,17 @@ def replay(groups, deadline, delay):
         primary_sum += primary_join
         certain_misses += earliest > deadline
         possible_misses += primary_join > deadline
-    return {"delay_us": delay, "backup_launches": launches,
+    return {f"delay_{unit}": delay, "backup_launches": launches,
             "join_misses": [certain_misses, possible_misses],
-            "sum_join_us": [earliest_sum, primary_sum]}
+            f"sum_join_{unit}": [earliest_sum, primary_sum]}
+
+
+def report(groups, deadline, delays, *, unit="us"):
+    joins = [max(t + p for t, p in group) for group in groups]
+    return {"groups": len(groups), "leaves": sum(map(len, groups)),
+            "primary_only": {"join_misses": sum(t > deadline for t in joins),
+                             f"sum_join_{unit}": sum(joins), "backup_launches": 0},
+            "queries": [replay(groups, deadline, delay, unit=unit) for delay in delays]}
 
 
 def main():
@@ -82,11 +95,7 @@ def main():
         for delay in args.delay_us:
             nonnegative(delay)
         groups = groups_from(json.load(args.trace), args.parent_operation, args.child_operation)
-        joins = [max(t + p for t, p in group) for group in groups]
-        print(json.dumps({"groups": len(groups), "leaves": sum(map(len, groups)),
-                          "primary_only": {"join_misses": sum(t > args.deadline_us for t in joins),
-                                           "sum_join_us": sum(joins), "backup_launches": 0},
-                          "queries": [replay(groups, args.deadline_us, d) for d in args.delay_us]}, indent=2))
+        print(json.dumps(report(groups, args.deadline_us, args.delay_us), indent=2))
     except (ValueError, TypeError, KeyError, AttributeError, OSError) as exc:
         parser.exit(2, f"jaeger fanout: {exc}\n")
 
