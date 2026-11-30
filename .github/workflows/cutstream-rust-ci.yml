@@ -1,9 +1,10 @@
 name: Compare native streaming stop matchers
 on:
   push:
-    branches: [main, cutstream-v0.1]
+    branches: [main, cutstream-v0.1, cutstream-v0.2]
     paths:
       - 'cutstream/src/**'
+      - 'cutstream/pyproject.toml'
       - 'cutstream/tests/**'
       - 'cutstream/CMakeLists.txt'
       - 'cutstream/setup.py'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'cutstream/include/**'
       - 'cutstream/src/**'
+      - 'cutstream/pyproject.toml'
       - 'cutstream/tests/**'
       - 'cutstream/CMakeLists.txt'
       - 'cutstream/compare/turbospark/**'

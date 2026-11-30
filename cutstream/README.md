@@ -31,14 +31,14 @@ A second CI run repeated the same four fixtures on an AMD EPYC 7763 and an ARM64
 
 **Where it loses.** In the published 0.1.0 benchmark with four stops and 256-byte chunks, fixed-window search took 39.06 CPU ns/feed against Cutstream's 92.77, at the cost of later release. Compiling a fresh one-stop plan for a 64-byte response delivered in one chunk took 1.36 µs in Cutstream against 1.05 µs in vLLM's Python routines. For four-byte chunks with four reusable markers, the same vLLM comparison took 880 ns/feed against Cutstream's 110. [Native samples](bench/results.csv) · [Pinned vLLM routines, cold and warm results](compare/README.md)
 
-The [development-header bulk comparison](bench/README.md#bulk-chunks-with-four-marker-starts) repeats that workload and adds an early-stop loss case. The development header took 31.01 CPU ns/feed on the ordinary bulk fixture and 30.52–30.76 on the early stop, where fixed-window search took 25.15–26.61.
+The [0.2.0 bulk comparison](bench/README.md#bulk-chunks-with-four-marker-starts) repeats that workload and adds an early-stop loss case. The 0.2.0 header took 31.01 CPU ns/feed on the ordinary bulk fixture and 30.52–30.76 on the early stop, where fixed-window search took 25.15–26.61.
 
 ## Install
 
-For C++17, copy [cutstream.hpp](include/cutstream.hpp) into your include path. For Python 3.10+ with a C++17 compiler, install the [verified source package](https://pgg-cutstream.tancurl3.chatgpt.site/pgg_cutstream-0.1.0.tar.gz) or install from the public source branch. The source package SHA-256 is `0821b30d237a92cf5130f88c511b657fd1e576c8af4eca471c5106d586889f90`.
+For C++17, copy [cutstream.hpp](include/cutstream.hpp) into your include path. For Python 3.10+ with a C++17 compiler, install the [verified source package](https://pgg-cutstream.tancurl3.chatgpt.site/pgg_cutstream-0.2.0.tar.gz) or install from the public source branch. Verify the archive against the [0.2.0 SHA-256 checksum](https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/cutstream-v0.2/cutstream/release/0.2.0.sha256).
 
 ```sh
-python -m pip install 'pgg-cutstream @ git+https://github.com/pgg898200-ship-it/cachepin.git@cutstream-v0.1#subdirectory=cutstream'
+python -m pip install 'pgg-cutstream @ git+https://github.com/pgg898200-ship-it/cachepin.git@cutstream-v0.2#subdirectory=cutstream'
 printf 'hello </tool>trailing' | cutstream --stop '</tool>'
 ```
 
@@ -87,7 +87,7 @@ cmake -S cutstream -B build-cutstream -DCMAKE_INSTALL_PREFIX="$PWD/cutstream-pre
 cmake --install build-cutstream
 ```
 
-Configure the consuming project with `-DCMAKE_PREFIX_PATH=/path/to/cutstream-prefix`. In its CMakeLists.txt, call `find_package(cutstream CONFIG REQUIRED)` and link `cutstream::cutstream`. The prefix can be moved before configuring the consumer. The public 0.1.0 source archive supports the single-header install above.
+Configure the consuming project with `-DCMAKE_PREFIX_PATH=/path/to/cutstream-prefix`. In its CMakeLists.txt, call `find_package(cutstream CONFIG REQUIRED)` and link `cutstream::cutstream`. The prefix can be moved before configuring the consumer. The 0.2.0 source archive includes the CMake project at its root.
 
 ### Install on hosts without a compiler
 
@@ -95,16 +95,17 @@ Build the wheel on a machine or container matching the target's CPython version,
 
 ```sh
 set -eu
-archive=pgg_cutstream-0.1.0.tar.gz
+archive=pgg_cutstream-0.2.0.tar.gz
 curl -fsSLo "$archive" "https://pgg-cutstream.tancurl3.chatgpt.site/$archive"
-echo "0821b30d237a92cf5130f88c511b657fd1e576c8af4eca471c5106d586889f90  $archive" | sha256sum -c -
+curl -fsSLo 0.2.0.sha256 https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/cutstream-v0.2/cutstream/release/0.2.0.sha256
+sha256sum -c 0.2.0.sha256
 CC=gcc CXX=g++ python -m pip wheel --no-cache-dir --no-index --no-deps --no-build-isolation --wheel-dir wheelhouse "$archive"
 ```
 
 Copy the wheelhouse to the matching runtime. In its Python environment:
 
 ```sh
-python -m pip install --no-index --only-binary=:all: --find-links=wheelhouse pgg-cutstream==0.1.0
+python -m pip install --no-index --only-binary=:all: --find-links=wheelhouse pgg-cutstream==0.2.0
 printf 'hello </tool>trailing' | cutstream --stop '</tool>'
 ```
 
@@ -112,7 +113,7 @@ The command prints `hello ` and discards the delimiter and trailing bytes. A loc
 
 ### Pipe Ollama generation into the CLI
 
-Install the development CLI with `python -m pip install ./cutstream` from this repository's root. With a local Ollama server and an already-installed model, pipe its newline-delimited JSON output into Cutstream:
+Install the 0.2.0 CLI using the source package or branch above. With a local Ollama server and an already-installed model, pipe its newline-delimited JSON output into Cutstream:
 
 ```sh
 curl -fsSN http://localhost:11434/api/generate \
@@ -121,7 +122,7 @@ curl -fsSN http://localhost:11434/api/generate \
   cutstream --input-format ollama-generate --stop '</end>'
 ```
 
-Replace `gemma3` with your local model name. Only `response` text is written to stdout. A stop can span records. A `done: true` record flushes an unfinished stop prefix. If the upstream reports an error or ends before completion, the CLI returns a nonzero status and leaves the pending prefix withheld. A local match ends the reader immediately. This mode targets [Ollama's generate endpoint](https://docs.ollama.com/api/generate). The public 0.1.0 CLI accepts raw bytes.
+Replace `gemma3` with your local model name. Only `response` text is written to stdout. A stop can span records. A `done: true` record flushes an unfinished stop prefix. If the upstream reports an error or ends before completion, the CLI returns a nonzero status and leaves the pending prefix withheld. A local match ends the reader immediately. This mode targets [Ollama's generate endpoint](https://docs.ollama.com/api/generate).
 
 ## What it guarantees
 

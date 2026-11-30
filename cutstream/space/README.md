@@ -24,4 +24,4 @@ One line represents one chunk or stop sequence. Literal text is converted to UTF
 
 Open `index.html` in a browser to run the complete demo offline.
 
-[C++ library, tests and benchmarks](https://github.com/pgg898200-ship-it/cachepin/tree/cutstream-v0.1/cutstream)
+[C++ library, tests and benchmarks](https://github.com/pgg898200-ship-it/cachepin/tree/cutstream-v0.2/cutstream)
