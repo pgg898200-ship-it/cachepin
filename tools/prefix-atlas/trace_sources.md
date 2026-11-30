@@ -164,3 +164,28 @@ python3 bench/check_weka_sessions.py /tmp/weka-first-32m.jsonl.part
 ```
 
 [Open the full Weka result and download its browser-ready capacity curve](https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/weka/). Pass `--curve-out capacity.csv` to the checker to verify the previous-request comparison at every breakpoint for each stream.
+
+## Qwen Bailian Thinking
+
+On 2026-11-30 we tested Alibaba’s complete reasoning-intensive chat trace, a separate file from its API automation workload. It contains 10,812 arrivals spanning 7,191.734 seconds. The fetch helper verifies the Git LFS SHA-256 for the original 27,901,454-byte JSONL. We modeled one initially empty shared cache, stable-sorted requests by timestamp, and counted complete 16-token prompt pages. Output tokens are excluded. [Publisher’s workload descriptions, pinned trace and Apache 2.0 license](https://github.com/alibaba-edu/qwen-bailian-usagetraces-anon/tree/5f7439c51ec248a0c585f7d90a41a6f57773b912)
+
+| Capacity in pages | Serial LRU hit pages | Preceding-request hit pages |
+| ---: | ---: | ---: |
+| 512 | 406,978 | 260,883 |
+| 2,048 | 652,692 | 262,746 |
+| 8,192 | 1,020,402 | 262,746 |
+| 65,536 | 1,362,747 | 262,746 |
+
+Both columns use the same 3,213,858 complete page references and arrival order. At capacity *C* the preceding-request control retains only the first *C* pages of the last arrival, then counts the new arrival’s contiguous matching prefix. At 8,192 pages, keeping older prefixes added 757,656 hits (23.57 percentage points). A separate lexicographic count on raw request paths found 1,726,171 distinct prefix pages, putting the maximum hit rate at 46.29%. The results cover serial prompt reuse with shared storage. Measuring Alibaba’s serving latency would also require its routing, concurrency and cache policy.
+
+The native page-by-page control agreed at all four budgets. On the prepared tree, median times across five trials were 11.55 ms for Prefix Atlas and 48.28 ms for the control. These times exclude JSONL import. [Trial times, machine and checksums](bench/qwen_thinking_results.json)
+
+Run from the tool directory with the CLI installed:
+
+```sh
+python3 bench/fetch_traces.py qwen-thinking /tmp/qwen-thinking.jsonl
+python3 bench/compare_previous_request.py /tmp/qwen-thinking.jsonl --block-size 16
+python3 bench/check_reuse_ceiling.py /tmp/qwen-thinking.jsonl --block-size 16
+python3 mooncake.py --block-size 16 /tmp/qwen-thinking.jsonl > /tmp/qwen-thinking.tree
+python3 bench/compare_curves.py --no-synthetic --repeats 5 --prefix-capacities 512,2048,8192,65536 /tmp/qwen-thinking.tree
+```
