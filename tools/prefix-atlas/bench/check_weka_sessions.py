@@ -1,6 +1,6 @@
 """Check isolated session/model caches on a pinned Weka production trace sample."""
 import argparse
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 import csv
 import hashlib
 import io
@@ -29,11 +29,12 @@ def direct_replay(paths, capacity):
     return hits
 
 
-def measure(requests, cli):
+def measure(requests, cli, curve_changes=None):
     page_ids = {}
     paths = []
     records = []
     previous = []
+    common_lengths = Counter()
     adjacent = [0] * len(CAPACITIES)
     for row in sorted(requests, key=lambda r: r["t"]):
         length = row["in"]
@@ -49,12 +50,31 @@ def measure(requests, cli):
             if left != right:
                 break
             common += 1
+        common_lengths[common] += 1
         for i, capacity in enumerate(CAPACITIES):
             adjacent[i] += min(common, capacity)
         previous = path
         paths.append(path)
     total = sum(map(len, paths))
     budgets = ",".join(map(str, CAPACITIES))
+    if curve_changes is not None:
+        # Between breakpoints, each extra page contributes a constant number of hits.
+        # The slope for previous-request retention drops at each shared-prefix length.
+        expected_changes = Counter({0: sum(common_lengths.values())})
+        expected_changes.subtract(common_lengths)
+        curve = subprocess.check_output(
+            [cli, "-", "--block-size", "64", "--curve"], input="\n".join(records), text=True,
+        )
+        previous_slope = 0
+        observed_changes = Counter()
+        for row in csv.DictReader(io.StringIO(curve)):
+            capacity = int(row["capacity_pages"])
+            slope = int(row["hits_per_additional_page"])
+            observed_changes[capacity] += slope - previous_slope
+            previous_slope = slope
+        if any(observed_changes[c] != expected_changes[c] for c in observed_changes.keys() | expected_changes.keys()):
+            raise ValueError("previous-request and CLI capacity curves differ for this stream")
+        curve_changes.update(observed_changes)
     output = subprocess.check_output(
         [cli, "-", "--block-size", "64", "--capacities", budgets],
         input="\n".join(records), text=True,
@@ -75,7 +95,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("sample", type=Path)
     p.add_argument("--cli", default="prefix-atlas")
+    p.add_argument("--curve-out", type=Path, help="verify every capacity and export the combined curve")
     args = p.parse_args()
+    curve_changes = Counter() if args.curve_out else None
     with args.sample.open("rb") as source:
         data = source.read(SAMPLE_BYTES)
     if hashlib.sha256(data).hexdigest() != SAMPLE_SHA256:
@@ -92,7 +114,7 @@ def main():
         for row in session["requests"]:
             models[row["model"]].append(row)
         for rows in models.values():
-            count, ceiling, results = measure(rows, args.cli)
+            count, ceiling, results = measure(rows, args.cli, curve_changes)
             maximum_hits += ceiling
             streams += 1
             requests += len(rows)
@@ -105,6 +127,19 @@ def main():
     print("capacity_pages,lru_hits,previous_request_hits,page_references")
     for capacity, (hits, adjacent) in totals.items():
         print(capacity, hits, adjacent, references, sep=",")
+
+    if args.curve_out:
+        with args.curve_out.open("w", newline="", encoding="utf-8") as output:
+            writer = csv.writer(output, lineterminator="\n")
+            writer.writerow(("capacity_pages", "hits", "hits_per_additional_page", "page_references"))
+            hits = slope = previous_capacity = 0
+            for capacity, change in sorted(curve_changes.items()):
+                if not change and capacity != 0:
+                    continue
+                hits += (capacity - previous_capacity) * slope
+                slope += change
+                writer.writerow((capacity, hits, slope, references))
+                previous_capacity = capacity
 
 
 if __name__ == "__main__":

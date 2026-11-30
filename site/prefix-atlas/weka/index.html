@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prefix Atlas · How much cache history did seven coding sessions need?</title>
+<meta name="description" content="Across 761 Claude Code requests, keeping the previous request’s prefix matched serial LRU at every whole-page budget.">
+<link rel="canonical" href="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/weka/">
+<link rel="alternate" type="text/markdown" href="./result.md">
+<link rel="alternate" type="application/atom+xml" href="../../releases.atom">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How much cache history did seven coding sessions need?">
+<meta property="og:description" content="Across 761 Claude Code requests, keeping the previous request’s prefix matched serial LRU at every whole-page budget.">
+<meta property="og:url" content="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/weka/">
+<meta property="og:image" content="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/weka/preview.png">
+<meta property="og:image:alt" content="Cache hits rose from 55.39% at 2,048 pages to 85.79% at 5,837. Both retention policies gave the same count.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face {
+  font-family:Instrument;
+  src:url(../../tools/fonts/instrument-sans.woff2);
+}
+@font-face {
+  font-family:Plex;
+  src:url(../../tools/fonts/ibm-plex-mono.woff2);
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:#fafafa;
+  color:#141619;
+  font:17px/1.55 Instrument,Arial,sans-serif;
+}
+main {
+  max-width:51rem;
+  margin:auto;
+  padding:clamp(18px,5vw,56px);
+}
+header,footer {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.8em;
+  border-bottom:1px solid #dadde1;
+  padding-bottom:1em;
+}
+header time {
+  margin-left:auto;
+}
+h1 {
+  font-size:clamp(2.1rem,7vw,3.5rem);
+  line-height:1.06;
+  letter-spacing:-.045em;
+}
+h2 {
+  font-size:1.3rem;
+  line-height:1.25;
+  margin-top:2em;
+}
+a {
+  color:inherit;
+  text-underline-offset:.18em;
+}
+a:hover,a:focus-visible {
+  color:#315bff;
+}
+time,code,pre,.value,td {
+  font-family:Plex,monospace;
+}
+time,pre,td {
+  font-size:.85em;
+}
+figure {
+  margin:1.6em 0;
+  padding:1em 0;
+  border-block:1px solid #dadde1;
+}
+figcaption {
+  font-weight:650;
+}
+.bar {
+  height:.55em;
+  background:#dadde1;
+  margin:.1em 0 1em;
+}
+.bar i {
+  display:block;
+  height:100%;
+  width:var(--end);
+  background:#141619;
+}
+.chosen i {
+  background:#315bff;
+}
+.label {
+  display:flex;
+  justify-content:space-between;
+  gap:.5em;
+}
+.value {
+  font-size:.9em;
+}
+.note {
+  margin:.6em 0 0;
+  font-size:.92em;
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+}
+th,td {
+  text-align:right;
+  border-bottom:1px solid #dadde1;
+  padding:.4rem .25rem;
+}
+th:first-child,td:first-child {
+  text-align:left;
+}
+th {
+  font-size:.9em;
+}
+pre {
+  overflow:auto;
+  padding:.8em;
+  background:white;
+  border:1px solid #dadde1;
+}
+footer {
+  border:0;
+  border-top:1px solid #dadde1;
+  padding:1em 0;
+  margin-top:2em;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .chosen i {
+    animation:extra-budget 800ms ease-out both;
+  }
+  @keyframes extra-budget {
+    from {
+      width:55.39485%;
+    }
+    to {
+      width:var(--end);
+    }
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Prefix Atlas</strong><time datetime="2026-11-30">30 Nov 2026</time>
+</header>
+<h1>How much cache history did seven coding sessions need?</h1>
+<p>Across 761 Claude Code requests, keeping the previous request’s prefix matched serial LRU at every whole-page budget.</p>
+<figure><figcaption>Page hits under either retention policy</figcaption>
+<p>Fraction of 1,962,000 complete page references served from cache.</p>
+<div class="label"><span>2,048 pages per cache</span><span class="value">55.39% hits</span>
+</div>
+<div aria-hidden="true" class="bar"><i style="--end:55.3948522%"></i>
+</div>
+<div class="label"><span>5,837 pages per cache</span><span class="value">85.79% hits</span>
+</div>
+<div aria-hidden="true" class="bar chosen"><i style="--end:85.7864424%"></i>
+</div>
+<p class="note">5,837 pages per cache reached the sample’s reuse ceiling.</p>
+</figure>
+<p>At 2,048 pages per cache, each policy served 1,086,847 hits. Growing to 5,837 added 596,283 hits. One page below that budget lost exactly one hit. The 278,870 distinct prefix pages still required a first read.</p>
+<p>To try another budget, <a download href="capacity.csv">download the exact curve</a>, open the <a href="../">capacity calculator</a>, and choose <strong>Open curve…</strong>.</p>
+<h2>Which requests counted?</h2>
+<p>The sample contains the first seven complete sessions in the first 32 MiB of the Weka no-subagents release. Nine session/model pairs each start with an empty cache. Within each pair, requests arrive in recorded order. Each page contains 64 tokens. The denominator is 1,962,000 complete input-page references.</p>
+<p>The file contains 949 sessions. These seven appear first in file order. The result covers serial replay with a separate cache per session and model. Shared pools, concurrent requests and changes in serving latency need their own measurements.</p>
+<h2>Replay the comparison</h2>
+<p>For each stream we compared the full CLI curve with the number of pages shared by consecutive requests. Their changes in slope agree at every breakpoint. A separate page-by-page LRU replay checks the six budgets below.</p>
+<table>
+<thead>
+<tr><th scope="col">Pages per cache</th><th scope="col">Serial LRU hits</th><th scope="col">Previous-request hits</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">512</th><td>354,644</td><td>354,644</td>
+</tr>
+<tr><th scope="row">2,048</th><td>1,086,847</td><td>1,086,847</td>
+</tr>
+<tr><th scope="row">5,836</th><td>1,683,129</td><td>1,683,129</td>
+</tr>
+<tr><th scope="row">5,837</th><td>1,683,130</td><td>1,683,130</td>
+</tr>
+<tr><th scope="row">8,192</th><td>1,683,130</td><td>1,683,130</td>
+</tr>
+<tr><th scope="row">65,536</th><td>1,683,130</td><td>1,683,130</td>
+</tr>
+</tbody>
+</table>
+<p>On Linux x86-64 (glibc 2.17+) or ARM64 with Python 3.9+, run these commands. The checker verifies the downloaded byte range and writes the CSV for the calculator.</p><pre tabindex="0"><code>python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --no-index --only-binary=:all: \
+  --find-links https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/dist/ \
+  prefix-atlas==0.1.0
+curl -fL --range 0-33554431 \
+  &#x27;https://huggingface.co/datasets/semianalysisai/cc-traces-weka-no-subagents-051226/resolve/0ae681ae27a0e3e716b344cb21f1b01bb1313d52/traces.jsonl&#x27; -o weka.part
+curl -fL &#x27;https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/main/tools/prefix-atlas/bench/check_weka_sessions.py&#x27; -o check_weka_sessions.py
+python check_weka_sessions.py weka.part --curve-out capacity.csv</code></pre>
+<footer><a href="./result.md">Markdown</a><a href="https://huggingface.co/datasets/semianalysisai/cc-traces-weka-no-subagents-051226/tree/0ae681ae27a0e3e716b344cb21f1b01bb1313d52">SemiAnalysis dataset</a><a href="https://github.com/pgg898200-ship-it/cachepin/blob/59698e27f89f9f8660c6498bb19b3a015aa9e28b/tools/prefix-atlas/trace_sources.md#weka-claude-code-sessions">Replay method</a><a href="../../releases.atom">Release feed</a>
+</footer>
+</main>
+</body>
+</html>

@@ -162,3 +162,5 @@ The harness validates the byte-range SHA-256, converts each stream for the insta
 curl -fL --range 0-33554431 'https://huggingface.co/datasets/semianalysisai/cc-traces-weka-no-subagents-051226/resolve/0ae681ae27a0e3e716b344cb21f1b01bb1313d52/traces.jsonl' -o /tmp/weka-first-32m.jsonl.part
 python3 bench/check_weka_sessions.py /tmp/weka-first-32m.jsonl.part
 ```
+
+[Open the full Weka result and download its browser-ready capacity curve](https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/weka/). Pass `--curve-out capacity.csv` to the checker to verify the previous-request comparison at every breakpoint for each stream.
