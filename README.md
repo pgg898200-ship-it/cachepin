@@ -72,6 +72,8 @@ Across 10 million generated leaves and 16,384 delays, one worker ingested 85.2 m
 
 For a primary-only Jaeger export with staggered child dispatches, [check whether a hedge can still meet the fanout join deadline](integrations/jaeger-fanout.md). This source adapter retains the child offsets and bounds the unknown backup times.
 
+[Reproduce the censored-trace analysis benchmark](benchmarks/README.md#censored-winner-logs-single-queries-versus-batch-sweeps) to compare the Python bounds index with NumPy scans and sorted batch queries. Both the single-query and full-grid results are reported.
+
 ## I only have Prometheus buckets
 
 For a shadow run that recorded both replicas on every request, export the classic histogram counts to bound misses and extra launches. On the GPUHedge holdout, a 10 s timer required exactly 11 launches, but the buckets allowed zero to six deadline misses. [Run the saved Prometheus example](integrations/prometheus.md)

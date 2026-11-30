@@ -45,3 +45,34 @@ make benchmarks/dense
 [dense.csv](dense.csv) measures a second exact competitor on the same deterministic trace. It builds four 32-bit frequency counters at each integer microsecond through a known trace bound of 103,000 μs. Prefix counters and first moments recover outcomes when scanning new grids through this range at the same SLO. Each method warms up, then rotates timing order across nine trials, checking every field against the sorted event-sweep reference.
 
 For 1,024 delays the full-domain histogram took 0.8944 ms to build and scan, compared with 1.0727 ms for Racecurve in this run. Its warm scan took 0.0547 ms. The histogram used 1,648,032 bytes of counter storage versus 49,152 for Racecurve's grid bins, excluding output buffers and common scalar fields. This benchmark favors the histogram by providing the bound in advance, and the histogram delivers flexibility by answering additional grids within that bound. An implementation tailored to a single query horizon could also truncate out-of-range events with overflow aggregates. Raw process RSS is reported only for the separate streaming test above.
+
+## Censored winner logs: single queries versus batch sweeps
+
+Use this benchmark to decide whether the Python bounds index pays for itself on a recorded trace. It covers the GPUHedge MOSS-TTS holdout (36 RunPod/Modal pairs) and Racecurve's measured loopback sample (1,000 pairs). Each recorded pair appears once. The driver simulates a winner log at 10 seconds and 1,177 µs respectively, retaining only the winner and elapsed time. The original data are complete pairs. See the [pinned upstream checksum, split and Apache-2.0 provenance](../external/README.md).
+
+From the source root, with Python 3.10+ and NumPy installed:
+
+```sh
+python3 -m pip install numpy==2.3.5
+python3 benchmarks/censored.py > my-timings.json
+```
+
+Use `--moss /path/to/moss_rounds.jsonl` for an offline run. One timer uses the logging delay. Grids of 16, 256 and 1,024 timers span zero through the deadline (60 s or 6 ms), inclusive. Each method returns the lower and upper bounds on launches, misses and total response time. Every timed result is checked against a direct broadcast replay outside the timed region.
+
+* **Racecurve** constructs the Python bounds index, then calls its ordinary single-delay query method for each timer.
+* **NumPy scan** broadcasts each batch of up to 128 timers over every observation and reduces the resulting arrays.
+* **NumPy sorted** sorts primary durations, late-primary backup durations and positive primary-minus-backup savings. Prefix sums and vectorized binary searches answer a batch without constructing a request-by-delay matrix.
+
+Build-and-query timings begin with the same decoded interval objects and include conversion to arrays where needed. Reuse timings begin with the corresponding index or arrays resident in memory. All timings include materializing the method's native result, exclude input parsing, serialization and oracle checks, and use one warmup plus 18 order-rotated trials. NumPy uses floating-point infinity for unknown endpoints. The finite integer sums in these two fixtures are exactly representable. This baseline targets winner logs with one observed completion per request.
+
+**Median elapsed time, microseconds.** Within each cell, the first number is the AMD EPYC 9V74 run and the second is the Intel Xeon Platinum 8375C run. PGG ran both. The JSON reports contain all trials, software versions and input checksums.
+
+| Trace and operation | Racecurve | NumPy scan | NumPy sorted |
+| --- | ---: | ---: | ---: |
+| GPUHedge, 1 timer, build and query | 22.9 / 40.9 | 33.8 / 49.0 | 81.2 / 123.0 |
+| GPUHedge, 1 timer, reuse | 2.2 / 4.7 | 21.3 / 29.7 | 23.2 / 37.3 |
+| GPUHedge, 1,024 timers, build and query | 1,118 / 1,701 | 611 / 704 | 151 / 232 |
+| Loopback, 1 timer, build and query | 651 / 1,018 | 391 / 478 | 519 / 607 |
+| Loopback, 1,024 timers, build and query | 1,984 / 3,008 | 6,836 / 10,941 | 663 / 877 |
+
+For repeated individual queries on the GPUHedge holdout, Racecurve answered 6.4–9.8× as fast as the faster NumPy comparator, using unrounded medians. For a fresh 1,024-timer batch on the same holdout, NumPy sorted was about 7.4× faster than Racecurve. On the larger loopback sample Racecurve beat a broadcast scan for the full grid, while the sorted competitor still won. These measurements concern local analysis time. They do not measure RPC latency or cloud inference cost. [AMD raw timings](censored.json) · [Intel raw timings](censored-hub.json) · [Driver and exact comparators](censored.py)

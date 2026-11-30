@@ -4,6 +4,9 @@ LICENSE
 Makefile
 README.md
 benchmarks/README.md
+benchmarks/censored-hub.json
+benchmarks/censored.json
+benchmarks/censored.py
 benchmarks/dense.cpp
 benchmarks/dense.csv
 benchmarks/native.csv
