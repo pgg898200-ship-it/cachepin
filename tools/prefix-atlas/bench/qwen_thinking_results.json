@@ -1,0 +1,47 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "arch": "x86_64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O3",
+    "-DNDEBUG",
+    "-march=native",
+    "-std=c++17"
+  ],
+  "warmups": 1,
+  "samples": 5,
+  "results": [
+    {
+      "name": "qwen-thinking",
+      "nodes": 10941,
+      "requests": 10812,
+      "page_accesses": 3213858,
+      "mode": "prefix",
+      "capacities": "512,2048,8192,65536",
+      "input_sha256": "7fb1b7148a68f4c3f299030ef2da3450f04d8afd11fc820157b1332720ba14fb",
+      "histogram_sha256": "35d159f53dc9c83967934fd7697cece2ce2855d832954d45d1332dc46071e790",
+      "milliseconds": {
+        "curve": [
+          11.545791,
+          9.952422,
+          14.0386,
+          11.777415,
+          10.70513
+        ],
+        "expanded": [
+          48.63138,
+          48.282945,
+          41.486696,
+          49.750821,
+          47.886168
+        ]
+      },
+      "median_ms": {
+        "curve": 11.545791,
+        "expanded": 48.282945
+      },
+      "speedup": 4.181865495400012
+    }
+  ]
+}

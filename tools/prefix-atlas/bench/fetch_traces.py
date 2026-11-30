@@ -23,6 +23,11 @@ QWEN_API = (
     "5f7439c51ec248a0c585f7d90a41a6f57773b912/qwen_traceB_blksz_16.jsonl?download=1",
     "68e3f98e2d601d60d0abf4b89bc8a3654372abab7b1cde6373a13d0054379d59",
 )
+QWEN_THINKING = (
+    "https://media.githubusercontent.com/media/alibaba-edu/qwen-bailian-usagetraces-anon/"
+    "5f7439c51ec248a0c585f7d90a41a6f57773b912/qwen_thinking_blksz_16.jsonl?download=1",
+    "41ac36d9d1b54d084eeb6b05e9d142ba9d02f8bf79cfc9fff418d8ab7cdee906",
+)
 HARVARD = (
     "https://huggingface.co/datasets/harvardMadsys/freeinference_agentic_trace/resolve/"
     "bb26cf72c9c20f2b05f765d88548156a74d3c253/release/2026-05-17_2026-05-23/"
@@ -60,7 +65,7 @@ def project_harvard(source, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sources = {"mooncake": MOONCAKE, "conversation": CONVERSATION, "harvard": HARVARD,
-               "qwen-api": QWEN_API}
+               "qwen-api": QWEN_API, "qwen-thinking": QWEN_THINKING}
     parser.add_argument("dataset", choices=sources)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()

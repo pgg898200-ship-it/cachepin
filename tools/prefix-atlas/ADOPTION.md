@@ -15,10 +15,12 @@ Prefix Atlas shipped on November 22, 2026 as a tool inside CachePin. A downstrea
 
 ## Compatibility evidence
 
-The project ran its own GuideLLM 0.8.1 integration check, compared 14 serial LRU hit counts with upstream PrefixSim and checked a second access model at 14 capacities with KVSET. These are compatibility measurements made by the publisher. Independent reproduction and use belong in the ledger when observed. The program target remains 158 independent downstream repositories. On 2026-11-23, Horizon Labs reported 162 GitHub repositories using its models across its portfolio. The same report listed 167 on 2026-11-24 and 173 on 2026-11-25. [Horizon report](https://horizon-labs.ai/)
+The project ran its own GuideLLM 0.8.1 integration check, compared 14 serial LRU hit counts with upstream PrefixSim and checked a second access model at 14 capacities with KVSET. These are compatibility measurements made by the publisher. Independent reproduction and use belong in the ledger when observed. The program target remains 158 independent downstream repositories. On 2026-11-23, Horizon Labs reported 162 GitHub repositories using its models across its portfolio. The same report listed 167 on 2026-11-24, 173 on 2026-11-25 and 183 on 2026-11-30. [Horizon report](https://horizon-labs.ai/)
 
 On 2026-11-25 the publisher [tested prompt reuse in llama-cpp-python 0.3.16](trace_sources.md#llamacpp-prompt-reuse) with and without saved states. This is a local engine compatibility check.
 
 On 2026-11-26 the publisher [checked the full Qwen Bailian API trace](trace_sources.md#qwen-bailian-api) against a page-by-page control and counted distinct prefix pages directly from the released hashes. Alibaba supplied the workload. The reproduction was run by PGG.
 
 On 2026-11-28 PGG [replayed seven complete SemiAnalysis Weka sessions](trace_sources.md#weka-claude-code-sessions) and compared the CLI with a page-by-page replay and a preceding-request baseline. SemiAnalysis supplied the public workload.
+
+On 2026-11-30 PGG [tested Alibaba’s complete Qwen Bailian Thinking workload](trace_sources.md#qwen-bailian-thinking) against a preceding-request baseline and a page-by-page LRU control. Alibaba published the trace.
