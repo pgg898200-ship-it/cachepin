@@ -4,9 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Size a prefix cache using exact page-hit curves from two published LLM traces, or open your own Prefix Atlas capacity curve locally.">
+<meta name="description" content="Size a prefix cache using exact page-hit curves from published LLM traces, or open your own Prefix Atlas capacity curve locally.">
+<link rel="alternate" type="application/atom+xml" href="https://pgg898200-ship-it.github.io/cachepin/releases.atom">
+<link rel="alternate" type="text/markdown" title="Qwen cache budget comparison" href="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/qwen/result.md">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prefix Atlas · Cache capacity explorer">
+<meta property="og:description" content="Explore exact prompt-page hits. On the Qwen traces, interactive chat needs 251,302 pages to reach the 50% target that API automation meets at 92,386.">
+<meta property="og:image" content="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/qwen/preview.png">
+<meta property="og:image:alt" content="At a budget of 92,386 pages, API automation serves 50.00% of page references, interactive chat 35.92%, and Thinking 43.24%.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Prefix Atlas · Cache capacity explorer</title>
 <style>
+@font-face { font-family:Instrument; src:url(../tools/fonts/instrument-sans.woff2) }
+@font-face { font-family:Plex; src:url(../tools/fonts/ibm-plex-mono.woff2) }
+.qwen { background:#fafafa; color:#141619; border:1px solid #dadde1; padding:clamp(16px,3vw,30px); margin:2rem 0; font:16px/1.45 Instrument,Arial,sans-serif }
+.qwen h2 { font:600 clamp(23px,4vw,34px)/1.1 Instrument,Arial,sans-serif; margin-bottom:.6em }
+.qwen table { width:100%; margin:1em 0; border-collapse:collapse }
+.qwen th,.qwen td { border-bottom:1px solid #dadde1; padding:.65em .15em; text-align:left }
+.qwen td { font:14px/1.5 Plex,monospace }
+.qwen .track { display:block; width:90%; height:5px; margin-top:.25em; background:#dadde1 }
+.qwen .track i { display:block; height:100%; width:var(--hit); background:#141619 }
+.qwen [data-selected] .track i { background:#315bff }
+.qwen [data-selected] th a { font-weight:700; text-decoration:underline double }
+.qwen .source { font-size:.9rem; margin-top:1em }
+@media (prefers-reduced-motion:no-preference) {
+  .qwen [data-selected] .track i { animation:budget-change .65s ease-out }
+  @keyframes budget-change { from { width:0 } to { width:var(--hit) } }
+}
+@media(max-width:560px) {
+  .qwen table { font-size:14px }
+  .qwen td { font-size:12px }
+}
+
 :root {--ink:#222a29;--sub:#535e5a;--muted:#757e76;--rule:#cfd3c9;--paper:#f7f7f1;--card:#fffffa;--rust:#ac432a;--mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"Inter",Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
 header,main,footer{max-width:1130px;margin:auto;padding:0 30px}header{height:74px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule)}
@@ -28,7 +57,7 @@ svg{width:100%;height:auto;display:block;overflow:visible}.charttext{font-family
 <main>
 <h1>Size a prefix cache.</h1>
 <p class="intro">Explore how cache capacity changes page hits on recorded LLM requests. Pick a trace or open a capacity curve from your own workload.</p>
-<div class="toolbar"><label for="trace">Workload</label><select id="trace"><option value="moon">Mooncake · Tool and Agent</option><option value="harvard">FreeInference · Root sessions</option></select><button class="open" id="open" type="button">Open curve…</button><input id="file" type="file" hidden></div>
+<div class="toolbar"><label for="trace">Workload</label><select id="trace"><option value="moon">Mooncake · Tool and Agent</option><option value="harvard">FreeInference · Root sessions</option><option value="qwen-api">Qwen · API automation</option><option value="qwen-chat">Qwen · Interactive chat</option><option value="qwen-thinking">Qwen · Thinking</option></select><button class="open" id="open" type="button">Open curve…</button><input id="file" type="file" hidden></div>
 <p id="status" role="status" class="status"></p>
 <section class="panel" aria-label="Cache capacity calculator">
 <div class="primary"><div class="chartcol"><div class="charthead"><h2>Page hit curve</h2><span>Atomic prefix lookup</span></div>
@@ -43,6 +72,18 @@ svg{width:100%;height:auto;display:block;overflow:visible}.charttext{font-family
 <section class="budgets" aria-label="Capacity comparison"><h2>Compare cache budgets</h2><div id="budgets"></div></section>
 <div class="info"><div><h2>What counts as a hit?</h2><p>On arrival, each request reuses its longest contiguous cached prefix. After completion, pages are touched from tip to root, leaving shallow pages most recent. The replay starts empty and processes requests in order. It models complete pages and excludes GPU scheduling, decode allocations and concurrent pinning.</p></div>
 <div><h2>Trace details</h2><p id="details"></p></div></div>
+<section class="qwen" id="qwen" aria-labelledby="qwen-title">
+<h2 id="qwen-title">Does the API cache budget carry over to chat?</h2>
+<p>At 92,386 pages, Alibaba’s API workload reaches its 50% prompt-page hit target. The same budget serves 35.92% of interactive chat pages. Select a workload to inspect its exact capacity curve.</p>
+<table><thead><tr><th scope="col">Qwen workload</th><th scope="col">Hits at 92,386 pages</th><th scope="col">Pages for 50%</th></tr></thead><tbody>
+<tr id="row-qwen-api"><th scope="row"><a href="?trace=qwen-api#trace">API automation</a></th><td>50.00%<span aria-hidden="true" class="track"><i style="--hit:50.0000357%"></i></span></td><td>92,386</td></tr>
+<tr id="row-qwen-chat"><th scope="row"><a href="?trace=qwen-chat#trace">Interactive chat</a></th><td>35.92%<span aria-hidden="true" class="track"><i style="--hit:35.9162025%"></i></span></td><td>251,302</td></tr>
+<tr id="row-qwen-thinking"><th scope="row"><a href="?trace=qwen-thinking#trace">Thinking</a></th><td>43.24%<span aria-hidden="true" class="track"><i style="--hit:43.2423274%"></i></span></td><td>Unreachable</td></tr>
+</tbody></table>
+<p>Interactive chat needs 2.72× the API budget. On Thinking, compulsory first reads limit reuse to 46.29% even with unlimited space. The replay uses one cold, shared cache per workload, serial arrival order and complete 16-token input pages. Serving latency, decode memory and concurrent pinning are outside this model.</p>
+<p class="source">Before an <a href="https://docs.nvidia.com/aiperf/dev/tutorials/datasets-inputs/profile-with-bailian-traces">NVIDIA AIPerf fixed-schedule replay</a>, its 50-request <code>bailian_short.jsonl</code> can also be used to size the cache. Run <code>prefix-atlas bailian_short.jsonl --block-size 16 --capacities 512,2048,8192</code>. The expected hits are 866, 1,028 and 1,030 out of 7,198 page references.</p>
+<p class="source"><a href="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/qwen/result.md">Counts and reproduction commands (Markdown)</a> · <a href="https://github.com/alibaba-edu/qwen-bailian-usagetraces-anon/tree/5f7439c51ec248a0c585f7d90a41a6f57773b912">Alibaba traces and license</a> · <a href="https://github.com/pgg898200-ship-it/cachepin/blob/c3d3f0fde369ad05b4150d29db505c52375f3d5e/tools/prefix-atlas/trace_sources.md#qwen-bailian-interactive-chat">Method and controls</a></p>
+</section>
 </main><footer>Generate a capacity curve with <code>./curve --prefix-curve &lt; workload.tree &gt; workload.csv</code>, then open the file above. All calculations run in your browser.</footer>
 <script id="moonData" type="text/plain">capacity_pages,hits,hits_per_additional_page,page_references
 0,0,9688,386041
@@ -9026,7 +9067,8 @@ function draw() {
   }
   $('grid').innerHTML=grid.join('');
   let path='M'+left+' '+bottom;
-  const points=new Set(data.thresholds);
+  // Sample large curves at display resolution. Numeric readouts use every breakpoint.
+  const points=new Set(data.thresholds.length<=10000 ? data.thresholds : [0n,maxCap()]);
   for(let i=1;i<=600;i++)points.add(atPosition(i/600));
   for(const c of [...points].sort((a,b)=>a<b?-1:a>b?1:0)) path+='L'+x(c).toFixed(2)+' '+y(hitCount(data,c)).toFixed(2);
   path+='H'+right;
@@ -9065,12 +9107,51 @@ function reportTarget() {
   $('apply').hidden=wanted===null;
 }
 function setCap(value) {cap=value;$('capacity').value=String(cap);$('capacity').setCustomValidity('');$('capacity').removeAttribute('aria-invalid');reportCap();}
-function selectTrace(key) {
+const qwenTraces = {
+  'qwen-api': ['api', 'API automation', '172,800'],
+  'qwen-chat': ['chat', 'Interactive chat', '43,058'],
+  'qwen-thinking': ['thinking', 'Thinking', '10,812']
+};
+let selection = 0;
+let activeTrace = 'moon';
+async function selectTrace(key) {
+  const request = ++selection;
+  const trace = qwenTraces[key];
+  if (trace && !builtIn[key]) {
+    $('status').textContent = 'Loading the ' + trace[1] + ' capacity curve…';
+    try {
+      const response = await fetch('https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/' + 'qwen/' + trace[0] + '.csv.gz');
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const compressed = bytes[0] === 31 && bytes[1] === 139;
+      const stream = new Blob([bytes]).stream();
+      const text = await new Response(compressed ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).text();
+      builtIn[key] = parseCurve(text);
+    } catch (err) {
+      if (request === selection) {
+        $('trace').value = activeTrace;
+        $('status').textContent = 'Could not load the ' + trace[1] + ' curve. ' + err.message;
+      }
+      return;
+    }
+    if (request !== selection) return;
+  }
+  activeTrace = key;
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    const url = new URL(location.href);
+    if (trace) url.searchParams.set('trace', key);
+    else url.searchParams.delete('trace');
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
+  document.querySelectorAll('.qwen tr[data-selected]').forEach(row=>row.removeAttribute('data-selected'));
+  if (trace) $('row-' + key).setAttribute('data-selected', '');
+
   data=key==='custom'?imported:builtIn[key];
   if(key==='custom') $('details').textContent='Custom atomic-prefix capacity curve, processed locally. Counts represent page hits summed across all requests.';
+  else if(trace) $('details').textContent='Qwen Bailian · '+trace[1]+'. '+trace[2]+' requests. Each complete page spans 16 tokens. Requests share one initially empty cache in stable arrival order.';
   else $('details').innerHTML=descriptions[key];
   $('status').textContent='';draw();budgets();
-  if(key==='custom')setCap(maxCap()); else setCap(8192n);
+  if(key==='custom')setCap(maxCap()); else setCap(trace ? 92386n : 8192n);
   $('target').value=key==='harvard'?'80':'50';reportTarget();
 }
 $('capacity').addEventListener('input',()=>{
@@ -9099,6 +9180,12 @@ $('file').addEventListener('change',async()=>{
   } catch(err) {$('status').textContent='Could not open curve. '+err.message;}
   $('file').value='';
 });
+const requested = new URLSearchParams(location.search).get('trace');
+const initial = Object.hasOwn(qwenTraces,requested) ? requested : 'moon';
 selectTrace('moon');
+if (initial !== 'moon') {
+  $('trace').value = initial;
+  selectTrace(initial);
+}
 </script>
 </body></html>

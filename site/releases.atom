@@ -3,7 +3,7 @@
   <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom</id>
   <title>PGG Engineering release notes</title>
   <subtitle>Runnable examples and measured results from PGG Engineering.</subtitle>
-  <updated>2026-11-30T16:18:20Z</updated>
+  <updated>2026-12-01T16:45:02Z</updated>
   <author>
     <name>PGG Engineering</name>
     <uri>https://github.com/pgg898200-ship-it</uri>
@@ -11,6 +11,14 @@
   <link rel="self" type="application/atom+xml" href="https://pgg898200-ship-it.github.io/cachepin/releases.atom"/>
   <link rel="alternate" type="text/html" href="https://github.com/pgg898200-ship-it/streamsieve/blob/main/PRODUCTS.md"/>
   <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <entry>
+    <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#prefix-atlas-qwen-budgets</id>
+    <title>Does the API cache budget carry over to chat?</title>
+    <updated>2026-12-01T16:45:02Z</updated>
+    <link rel="alternate" type="text/html" href="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/#qwen"/>
+    <link rel="related" type="text/markdown" href="https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/qwen/result.md"/>
+    <summary>Across three Qwen Bailian traces, the same 92,386-page cache served 50.00%, 35.92% and 43.24% of prompt pages. Open the measured curves at that budget and change the hit target. Interactive chat needed 251,302 pages for 50%. Thinking could reach only 46.29%.</summary>
+  </entry>
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#prefix-atlas-weka</id>
     <title>How much cache history did seven coding sessions need?</title>
@@ -22,9 +30,9 @@
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#racecurve-jaeger-v3</id>
     <title>Replay a Jaeger v3 fanout trace at nanosecond precision</title>
-    <updated>2026-11-30T16:18:20Z</updated>
-    <link rel="alternate" type="text/html" href="https://github.com/pgg898200-ship-it/cachepin/blob/3163fdaf6ab0900ed11af790384188feb3ddc1aa/integrations/jaeger-fanout.md#replay-a-jaeger-v3-trace"/>
-    <summary>Racecurve’s source adapter reads a Jaeger v3 GetTrace response. In a two-child replay on Jaeger 2.23.0, a 50,000 ns timer could meet a 250,000 ns join deadline. One nanosecond later, a miss was certain. The 0.3.0 wheel supports the legacy Jaeger format.</summary>
+    <updated>2026-12-01T16:45:02Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/pgg898200-ship-it/cachepin/blob/4ed0cc3ea1b360325059b1090105528c06b13fc7/integrations/jaeger-fanout.md#replay-a-jaeger-v3-trace"/>
+    <summary>Racecurve 0.3.1 installs racecurve-jaeger-v3 for Jaeger v3 GetTrace and OTLP JSON responses. In a two-child replay on Jaeger 2.23.0, a 50,000 ns timer could meet a 250,000 ns join deadline. One nanosecond later, a miss was certain.</summary>
   </entry>
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#racecurve-backup-budget</id>
