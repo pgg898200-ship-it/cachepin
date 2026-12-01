@@ -23,6 +23,11 @@ QWEN_API = (
     "5f7439c51ec248a0c585f7d90a41a6f57773b912/qwen_traceB_blksz_16.jsonl?download=1",
     "68e3f98e2d601d60d0abf4b89bc8a3654372abab7b1cde6373a13d0054379d59",
 )
+QWEN_CHAT = (
+    "https://media.githubusercontent.com/media/alibaba-edu/qwen-bailian-usagetraces-anon/"
+    "5f7439c51ec248a0c585f7d90a41a6f57773b912/qwen_traceA_blksz_16.jsonl?download=1",
+    "07cedc9ed8aff301994ac68ed4aede8123b7603673575eeba9dd677de663db17",
+)
 QWEN_THINKING = (
     "https://media.githubusercontent.com/media/alibaba-edu/qwen-bailian-usagetraces-anon/"
     "5f7439c51ec248a0c585f7d90a41a6f57773b912/qwen_thinking_blksz_16.jsonl?download=1",
@@ -65,7 +70,7 @@ def project_harvard(source, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sources = {"mooncake": MOONCAKE, "conversation": CONVERSATION, "harvard": HARVARD,
-               "qwen-api": QWEN_API, "qwen-thinking": QWEN_THINKING}
+               "qwen-api": QWEN_API, "qwen-chat": QWEN_CHAT, "qwen-thinking": QWEN_THINKING}
     parser.add_argument("dataset", choices=sources)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()

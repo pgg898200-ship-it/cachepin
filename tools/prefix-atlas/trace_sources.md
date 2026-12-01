@@ -189,3 +189,29 @@ python3 bench/check_reuse_ceiling.py /tmp/qwen-thinking.jsonl --block-size 16
 python3 mooncake.py --block-size 16 /tmp/qwen-thinking.jsonl > /tmp/qwen-thinking.tree
 python3 bench/compare_curves.py --no-synthetic --repeats 5 --prefix-capacities 512,2048,8192,65536 /tmp/qwen-thinking.tree
 ```
+
+## Qwen Bailian interactive chat
+
+On 2026-12-01 we applied the 92,386-page budget previously measured for a 50% hit target on API automation to Alibaba’s separately released interactive-chat workload (To-C, trace A). We used all 43,058 arrivals in the chat file. Each replay starts with one empty shared cache, processes arrivals in stable timestamp order, and counts complete 16-token prompt pages. The budget was fixed before examining the chat curve. [Pinned publisher data, workload descriptions and license](https://github.com/alibaba-edu/qwen-bailian-usagetraces-anon/tree/5f7439c51ec248a0c585f7d90a41a6f57773b912)
+
+| Full workload | Hits at 92,386 pages | Complete page references | Hit rate | Minimum pages for 50% |
+| --- | ---: | ---: | ---: | ---: |
+| API automation | 4,897,104 | 9,794,201 | 50.00% | 92,386 |
+| Interactive chat | 2,246,056 | 6,253,601 | 35.92% | 251,302 |
+| Thinking | 1,389,747 | 3,213,858 | 43.24% | Unreachable (46.29% ceiling) |
+
+The chat budget needed to be 2.72 times the API budget to reach the same target. At 251,301 pages, chat had 3,126,800 hits, one short of the required 3,126,801. The next page brought the count to 3,126,802. Counting distinct full prefixes independently from the raw paths found 2,616,778 compulsory misses, giving a ceiling of 3,636,823 hits (58.16%). The page-by-page native control matched the weighted analyzer at all six tested chat budgets. The comparison measures serial prefix reuse. It excludes decode memory, routing, concurrency and latency. [Per-trial results and output checksum](bench/qwen_chat_results.json)
+
+To reproduce from the tool directory with the CLI installed:
+
+```sh
+for workload in qwen-api qwen-chat qwen-thinking; do
+  python3 bench/fetch_traces.py "$workload" "/tmp/$workload.jsonl"
+  prefix-atlas "/tmp/$workload.jsonl" --block-size 16 --capacities 92386
+done
+caps=8192,65536,92386,251301,251302,2531228
+python3 mooncake.py --block-size 16 /tmp/qwen-chat.jsonl > /tmp/qwen-chat.tree
+prefix-atlas /tmp/qwen-chat.tree --capacities "$caps"
+python3 bench/check_reuse_ceiling.py /tmp/qwen-chat.jsonl --block-size 16
+python3 bench/compare_curves.py --no-synthetic --repeats 5 --prefix-capacities "$caps" /tmp/qwen-chat.tree
+```

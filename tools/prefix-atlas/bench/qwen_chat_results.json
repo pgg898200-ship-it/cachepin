@@ -1,0 +1,47 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "arch": "x86_64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O3",
+    "-DNDEBUG",
+    "-march=native",
+    "-std=c++17"
+  ],
+  "warmups": 1,
+  "samples": 5,
+  "results": [
+    {
+      "name": "qwen-chat",
+      "nodes": 42517,
+      "requests": 43058,
+      "page_accesses": 6253601,
+      "mode": "prefix",
+      "capacities": "8192,65536,92386,251301,251302,2531228",
+      "input_sha256": "94992c00cfaf31f37079a9f07080ace55d5bad734acef7b4a4224528b711ed1f",
+      "histogram_sha256": "3389410c554c78b73d7699c8176f5610d0ea2facf82692a48405beb358cdc012",
+      "milliseconds": {
+        "curve": [
+          52.597319,
+          44.676825,
+          49.618408,
+          47.197508,
+          53.195562
+        ],
+        "expanded": [
+          105.18258,
+          104.577634,
+          99.322576,
+          121.527702,
+          98.967708
+        ]
+      },
+      "median_ms": {
+        "curve": 49.618408,
+        "expanded": 104.577634
+      },
+      "speedup": 2.1076378347326257
+    }
+  ]
+}
