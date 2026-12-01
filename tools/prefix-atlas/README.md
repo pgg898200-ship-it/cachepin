@@ -53,6 +53,8 @@ The importer accepts numeric timestamps, input lengths and integer hash lists, s
 
 ## What was measured
 
+A budget of 92,386 sixteen-token pages met a 50% hit target on Qwen Bailian’s API automation trace. Applied unchanged to the interactive-chat trace, it served 35.92% of references. Chat needed 251,302 pages to reach 50%. [Three-workload comparison and exact threshold](trace_sources.md#qwen-bailian-interactive-chat)
+
 On the complete Qwen Bailian Thinking trace, an 8,192-page serial LRU cache served 31.75% of prompt-page references. Keeping the preceding arrival’s prefix at the same budget served 8.18%. [Reasoning workload, controls and reproduction](trace_sources.md#qwen-bailian-thinking)
 
 In seven complete SemiAnalysis Claude Code sessions (761 requests), retaining the preceding request’s prefix matched serial LRU at all six tested budgets. With an isolated cache for each session and model, 5,837 pages of 64 tokens reached the sample’s maximum 85.79% reuse. [Weka sample, controls and reproduction](trace_sources.md#weka-claude-code-sessions)
