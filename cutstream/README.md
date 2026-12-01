@@ -33,6 +33,8 @@ A second CI run repeated the same four fixtures on an AMD EPYC 7763 and an ARM64
 
 The [0.2.0 bulk comparison](bench/README.md#bulk-chunks-with-four-marker-starts) repeats that workload and adds an early-stop loss case. The 0.2.0 header took 31.01 CPU ns/feed on the ordinary bulk fixture and 30.52–30.76 on the early stop, where fixed-window search took 25.15–26.61.
 
+On [llm-tokenizer’s whole-buffer search workload](compare/llm-tokenizer/README.md), the five-marker no-match case changed winners between processes. With 1,000 marker-like near misses, Rust Aho–Corasick beat Cutstream at all three marker counts, and a loop over `str::find` was fastest with five markers.
+
 ## Install
 
 For C++17, copy [cutstream.hpp](include/cutstream.hpp) into your include path. For Python 3.10+ with a C++17 compiler, install the [verified source package](https://pgg-cutstream.tancurl3.chatgpt.site/pgg_cutstream-0.2.0.tar.gz) or install from the public source branch. Verify the archive against the [0.2.0 SHA-256 checksum](https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/cutstream-v0.2/cutstream/release/0.2.0.sha256).

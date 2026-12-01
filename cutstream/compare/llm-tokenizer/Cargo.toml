@@ -1,0 +1,12 @@
+[package]
+name = "cutstream-bulk-search"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "bulk-search"
+path = "main.rs"
+
+[dependencies]
+aho-corasick = "=1.1.5"
