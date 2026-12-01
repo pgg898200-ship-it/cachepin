@@ -6,3 +6,4 @@ recursive-include bench *.hpp *.cpp *.md *.csv
 recursive-include compare *.py *.cpp *.rs *.md *.json
 recursive-include evidence *.json *.jsonl *.csv *.md
 recursive-include space *.html *.md
+include compare/llm-tokenizer/Cargo.toml compare/llm-tokenizer/Cargo.lock
