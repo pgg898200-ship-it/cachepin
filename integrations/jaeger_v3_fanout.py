@@ -3,8 +3,12 @@ import argparse
 import json
 from collections import defaultdict
 
-from jaeger_fanout import child_interval, report
-from otlp import identifier, timestamp
+if __package__:
+    from .jaeger_fanout import child_interval, report
+    from .otlp import identifier, timestamp
+else:
+    from jaeger_fanout import child_interval, report
+    from otlp import identifier, timestamp
 
 
 def groups_from(export, parent_operation, child_operations=()):

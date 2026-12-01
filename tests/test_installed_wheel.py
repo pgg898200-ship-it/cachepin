@@ -45,7 +45,20 @@ def main():
         fanout = run("racecurve-jaeger", path, *options)
         assert fanout == run("racecurve-jaeger", "-", *options, data=path.read_text())
         assert json.loads(fanout)["queries"][0]["sum_join_us"] == [17, 19]
-    print("All five installed commands reproduced their expected results.")
+        if not args.wheel.name.startswith("racecurve_tools-0.3.0-"):
+            root = dict(traceId="a" * 32, spanId="1" * 16, name="join",
+                        startTimeUnixNano="1000000000000000000", endTimeUnixNano="1000000000000000999")
+            leaf = dict(root, spanId="2" * 16, name="leaf", parentSpanId=root["spanId"],
+                        startTimeUnixNano="1000000000000000101", endTimeUnixNano="1000000000000000302")
+            raw = {"resourceSpans": [{"scopeSpans": [{"spans": [root, leaf]}]}]}
+            path.write_text(json.dumps({"result": raw}))
+            options = ["--parent-operation", "join", "--deadline-ns", "301", "--delay-ns", "200", "201"]
+            fanout = run("racecurve-jaeger-v3", path, *options)
+            assert fanout == run("racecurve-jaeger-v3", "-", *options, data=json.dumps(raw))
+            assert json.loads(fanout)["queries"] == [
+                dict(delay_ns=200, backup_launches=1, join_misses=[0, 1], sum_join_ns=[301, 302]),
+                dict(delay_ns=201, backup_launches=0, join_misses=[1, 1], sum_join_ns=[302, 302])]
+    print("Installed commands reproduced their expected results.")
 
 
 if __name__ == "__main__":

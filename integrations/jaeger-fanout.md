@@ -6,24 +6,23 @@ Choose the reader for the JSON you have. Both accept a file or standard input (`
 
 | Trace format | Reader | Integer time unit |
 | --- | --- | --- |
-| Jaeger v3 GetTrace response (`result.resourceSpans`) or OTLP JSON (`resourceSpans`) | Source checkout, Python 3.10+ | Nanoseconds |
-| Legacy Jaeger JSON (`spans` or `data[].spans`) | Installed `racecurve-jaeger` 0.3.0 | Microseconds |
+| Jaeger v3 GetTrace response (`result.resourceSpans`) or OTLP JSON (`resourceSpans`) | Installed `racecurve-jaeger-v3` 0.3.1, Python 3.10+ | Nanoseconds |
+| Legacy Jaeger JSON (`spans` or `data[].spans`) | Installed `racecurve-jaeger` 0.3.0+ | Microseconds |
 
 ## Replay a Jaeger v3 trace
 
-From the `racecurve` branch, replay the Jaeger UI project's GetTrace wire fixture with Python's standard library. For an existing Jaeger instance, save the JSON response from `GET /api/v3/traces/{trace_id}` and substitute your parent operation and deadline.
+Install the wheel in a Python 3.10+ environment and replay the Jaeger UI project's GetTrace wire fixture with Python's standard library. For an existing Jaeger instance, save the JSON response from `GET /api/v3/traces/{trace_id}` and substitute your parent operation and deadline.
 
 ```sh
-git clone --depth 1 --branch racecurve https://github.com/pgg898200-ship-it/cachepin.git racecurve
-cd racecurve
+python3 -m pip install https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/racecurve/packages/racecurve_tools-0.3.1-py3-none-any.whl#sha256=7d818d564e0e4bc58fd311854831e748bed40669713d9be764d10ead0f113a23
 curl -fsSL https://raw.githubusercontent.com/jaegertracing/jaeger-ui/74481ea23a11e54dd4b3bee4ace0ab8b4608f658/packages/jaeger-ui/src/api/v3/v3-trace-output.json -o trace.json
 echo 'd01e9e77119e07fd7f28e17864cc011c0bd4b9ba991e474507da1f54513114c7  trace.json' | sha256sum -c -
-python3 integrations/jaeger_v3_fanout.py trace.json --parent-operation root-with-any-values --deadline-ns 250000 --delay-ns 50000 50001
+racecurve-jaeger-v3 trace.json --parent-operation root-with-any-values --deadline-ns 250000 --delay-ns 50000 50001
 ```
 
 The two direct children start 100,000 and 200,000 ns after their parent and each lasts 100,000 ns. Treating both as required, the primary join is 300,000 ns. Delaying backups by 50,000 ns gives a possible join of 250,000–300,000 ns. One additional nanosecond gives 250,001–300,000 ns, so even instantaneous backups would miss the 250,000 ns deadline. Both policies launch two backups. This wire fixture exercises the calculation using recorded timestamps and hypothetical join semantics. Its parent carries a test error status. Timing alone cannot establish whether a production request succeeded or waited for every child. [Upstream fixture and API contract tests](https://github.com/jaegertracing/jaeger-ui/tree/74481ea23a11e54dd4b3bee4ace0ab8b4608f658/packages/jaeger-ui/src/api/v3)
 
-The reader matches a direct child's `parentSpanId` within its trace across resources and scopes. Repeat `--child-operation` to select required operations. Supply a single complete JSON object with comparable clocks. OTLP links, batched JSON Lines, and Jaeger streaming search responses fall outside this reader's input contract.
+From a source checkout, `python3 integrations/jaeger_v3_fanout.py` accepts the same arguments. The reader matches a direct child's `parentSpanId` within its trace across resources and scopes. Repeat `--child-operation` to select required operations. Supply a single complete JSON object with comparable clocks. OTLP links, batched JSON Lines, and Jaeger streaming search responses fall outside this reader's input contract.
 
 ## Replay a legacy Jaeger trace
 

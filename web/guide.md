@@ -4,10 +4,10 @@ Racecurve estimates the outcomes of racing one primary and one backup for an ide
 
 ## Check a duplicate budget from the command line
 
-Download the [Python wheel](racecurve_tools-0.3.0-py3-none-any.whl) and [release checksums](SHA256SUMS). With Python 3.10 or later, run the following commands from the download directory.
+Download the [Python wheel](racecurve_tools-0.3.1-py3-none-any.whl) and [release checksums](SHA256SUMS). With Python 3.10 or later, run the following commands from the download directory.
 
 ```sh
-python3 -m pip install ./racecurve_tools-0.3.0-py3-none-any.whl
+python3 -m pip install ./racecurve_tools-0.3.1-py3-none-any.whl
 printf 'winner,elapsed_us,old_delay_us\nbackup,8,5\n' | racecurve-bounds - --slo-us 10 --delay-us 5 15
 ```
 
