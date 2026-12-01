@@ -35,3 +35,17 @@ For each row, assume its two potential service durations stay fixed when you cha
 For a delay d, response is min(P,d+B). It increases monotonically with both durations, as does the indicator that response exceeds the SLO. Across rows, each lower endpoint can be attained at once, as can any finite upper endpoint under these assumptions. Consequently both sums and miss counts are sharp. When both upper durations on one row are unbounded, the mean has an unbounded upper endpoint. For finite queries, arbitrarily large finite values suffice to realize all upper miss counts. Cross-delay differences and ratios need a paired analysis; subtracting separately bounded averages can overstate their uncertainty.
 
 The index preprocesses N rows in O(N log N) time and O(N) space for a fixed SLO. Each delay takes O(log N) time. For finite bounds, min(P,d+B) rises with unit slope until max(0,P−B). A prefix sum of sorted breakpoints accumulates the entire response curve. The SLO comparison uses a separate sorted list of integer delays at which each row first exceeds the deadline. The CLI requires only Python 3.10+ and its standard library.
+
+## Compare two timers on the same winner log
+
+From the source directory, use the existing observation CSV formats to ask how many additional backups an earlier timer launches, how many misses it prevents, and how much total response time it saves.
+
+```sh
+printf 'winner,elapsed_us,old_delay_us\nbackup,8,5\n' | python3 compare_timers.py - --earlier-us 10 --later-us 15 --slo-us 14
+```
+
+All three quantities describe the move from the later timer to the earlier timer. The JSON gives individually attainable lower and upper bounds for each metric on the recorded cohort. Different metrics can reach their extremes on different assignments of the unseen durations. The response sum is in microseconds across requests. Divide its endpoints by the request count for a mean saving.
+
+Let e ≤ l be the two delays, S the deadline and P and B the primary and backup durations. An extra launch occurs precisely when e < P ≤ l. A miss is prevented precisely when P > S and S − l < B ≤ S − e. Check whether each allowed duration interval lies inside or merely intersects those windows. The time saved on a row is min(l − e, max(0, P − B − e)). It increases with P and decreases with B, so opposing interval endpoints attain its extrema. The saving stays finite even for an unstarted branch with an unbounded duration. Sum the row extrema under the fixed-service assumptions above. A single comparison takes one pass and constant auxiliary space.
+
+On the GPUHedge holdout, compare 20 s with 30 s after simulating winner-only logging at 10 s. Paired analysis bounds total time saved at 0–110 s; separate timer intervals allow nearly 220 s. Both methods certify zero additional launches. Neither guarantees a rescued deadline. [Measured comparisons and offline reproduction](external/README.md#what-changes-when-the-same-requests-get-an-earlier-timer)

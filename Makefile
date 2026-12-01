@@ -14,6 +14,7 @@ tests/benchmark: tests/bench.cpp tests/reference.hpp src/racecurve.hpp
 
 test: racecurve tests/check
 	./tests/check
+	python3 tests/test_compare_timers.py
 	python3 tests/test_cli.py
 	python3 tests/test_demo.py
 	python3 tests/test_site.py

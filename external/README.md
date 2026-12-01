@@ -55,3 +55,18 @@ Run `python3 external/check_launch_bounds.py` from the repository root, or pass 
 | 121.7 s (primary p95) | 0 | 1 | 11 |
 
 A 25% duplicate budget permits nine launches on these 36 requests. For the p95 timer the winner log allows zero through eleven, so it cannot certify the budget. The complete pairs give one launch. At the original 10-second timer the log identifies all eleven launches, enough to rule that policy out under the same budget. These intervals describe the recorded sample under fixed service times.
+
+## What changes when the same requests get an earlier timer?
+
+Run `python3 external/check_paired_timers.py` from the source root, or supply `--source /path/to/moss_rounds.jsonl` for an offline run. The script verifies the upstream SHA-256, uses rounds 19–54 and masks the losing duration at a simulated 10 s timer. It compares an earlier and later policy on the same latent service times. The complete measured pairs supply a direct replay reference. The independent-subtraction baseline bounds each policy separately, subtracts endpoints and clips by the known sign, maximum timer shift per request, and deadline feasibility.
+
+| Change on 36 requests | Metric | Separate subtraction | Paired comparison | Complete pairs |
+| --- | --- | ---: | ---: | ---: |
+| 30 s to 20 s | Extra launches | 0 | 0 | 0 |
+| 30 s to 20 s | Misses prevented | 0–6 | 0–5 | 5 |
+| 30 s to 20 s | Total response seconds saved | 0–219.999989 | 0–110 | 110 |
+| 121.7 s to 116.1 s | Total response seconds saved | 0–201.6 | 0–61.6 | 0 |
+| 10 s to immediate | Extra launches | 25 | 25 | 25 |
+| 10 s to immediate | Misses prevented | 1 | 1 | 1 |
+
+The 30 s to 20 s contrast halves the maximum plausible time saving, yet the winner log still permits zero benefit. For the two timers beyond the 60 s deadline, neither can rescue a deadline; the complete pairs also show zero response-time benefit despite three extra launches. Moving from the logging policy to an immediate backup shows no tightening over separate subtraction. These results describe a retrospective fixed-service replay. [Formulas and command](../BOUNDS.md#compare-two-timers-on-the-same-winner-log)

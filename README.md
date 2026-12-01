@@ -89,6 +89,8 @@ racecurve-otlp integrations/race.otlp.jsonl | racecurve-bounds - --slo-us 10 --d
 
 Timing ties have explicit semantics. The OTLP adapter uses application tags and caller-side dispatch timestamps, and can distinguish the winner decision from loser cleanup. The bounds apply to measured requests with fixed latent service times. [Observation model and proof](BOUNDS.md) · [Instrumentation example](integrations/README.md)
 
+To compare a proposed timer with an existing timer on the same winner log, use the [paired comparison command](BOUNDS.md#compare-two-timers-on-the-same-winner-log). It reports extra launches, prevented misses and total response time saved.
+
 ## Choosing the right comparison
 
 - gRPC exposes a per-method hedge delay and controls for attempts. The explorer helps select a candidate setting for one backup. Runtime retries, throttling, headers that suppress hedging, multi-attempt policies and errors can change results. [gRPC hedging guide](https://grpc.io/docs/guides/request-hedging/)

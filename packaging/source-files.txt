@@ -15,6 +15,7 @@ benchmarks/stream-4.csv
 benchmarks/stream.cpp
 bounds.py
 collect.py
+compare_timers.py
 examples/README.md
 examples/live_ab.py
 examples/loopback.csv
@@ -43,6 +44,7 @@ experiments/shared-slots/run.py
 external/README.md
 external/check_gpuhedge.py
 external/check_launch_bounds.py
+external/check_paired_timers.py
 external/check_prometheus.py
 external/moss.py
 external/results.json
@@ -76,6 +78,7 @@ tests/bench.cpp
 tests/reference.hpp
 tests/test.cpp
 tests/test_cli.py
+tests/test_compare_timers.py
 tests/test_demo.py
 tests/test_installed_wheel.py
 tests/test_site.py
