@@ -126,6 +126,19 @@ curl -fsSN http://localhost:11434/api/generate \
 
 Replace `gemma3` with your local model name. Only `response` text is written to stdout. A stop can span records. A `done: true` record flushes an unfinished stop prefix. If the upstream reports an error or ends before completion, the CLI returns a nonzero status and leaves the pending prefix withheld. A local match ends the reader immediately. This mode targets [Ollama's generate endpoint](https://docs.ollama.com/api/generate).
 
+### Pipe Ollama chat into the CLI (development checkout)
+
+From this repository's root, install the development CLI with `python -m pip install ./cutstream`. For a local model that is already installed:
+
+```sh
+curl -fsSN http://localhost:11434/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"gemma3","messages":[{"role":"user","content":"Write a greeting, then </end>"}],"stream":true}' |
+  cutstream --input-format ollama-chat --stop '</end>'
+```
+
+This mode emits assistant `message.content`. Reasoning and tool-call records can arrive between two pieces of a stop string without breaking the match. Use this pipeline for a text sink. Applications that need to execute tools or retain conversation history should consume those fields separately. The published 0.2.0 CLI supports raw and generate input. [Ollama chat API](https://docs.ollama.com/api/chat)
+
 ## What it guarantees
 
 The earliest **ending byte** wins. Among markers ending together, the longest wins, with original index breaking duplicates. Zero markers pass through every byte. An empty marker is rejected. A hit consumes through the delimiter, leaving trailing bytes available to a framing caller. EOF flushes an incomplete marker literally. These byte rules are independent of transport partitioning and preserve arbitrary binary input. A text sink should apply an incremental character decoder to the visible bytes.
