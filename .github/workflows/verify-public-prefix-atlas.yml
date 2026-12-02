@@ -1,0 +1,44 @@
+name: Verify public Prefix Atlas release
+on:
+  push:
+    branches: [prefix-atlas/verify-index-20261202]
+permissions:
+  contents: read
+jobs:
+  public-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify anonymous Space and discussion status
+        working-directory: tools/prefix-atlas
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+          import tempfile
+          import subprocess
+          from pathlib import Path
+          from urllib.request import urlopen
+          sys.path.insert(0, "bench")
+          from check_browser import CHECK
+          with urlopen("https://pgg-engineering-prefix-atlas.static.hf.space/index.html", timeout=45) as res:
+              html = res.read().decode()
+          with tempfile.TemporaryDirectory() as tmp:
+              p = Path(tmp) / "live.html"
+              p.write_text(html.replace("</body>", CHECK + "</body>"))
+              dom = subprocess.check_output(["google-chrome", "--headless", "--disable-gpu", "--no-sandbox",
+                                            "--user-data-dir=" + tmp + "/profile", "--dump-dom", p.as_uri()], timeout=60)
+              assert b'data-browser-check="passed"' in dom
+          with urlopen("https://huggingface.co/api/spaces/pgg-engineering/prefix-atlas/discussions") as res:
+              print("Discussion titles:", [d["title"] for d in json.load(res)["discussions"]])
+          PY
+      - name: Install anonymously from Pages and run the fixture
+        run: |
+          url=https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/simple/
+          curl -fsSL --retry 15 --retry-delay 10 --retry-all-errors --max-time 30 "${url}prefix-atlas/" -o "$RUNNER_TEMP/links.html"
+          python -m venv "$RUNNER_TEMP/atlas"
+          "$RUNNER_TEMP/atlas/bin/pip" --isolated install --no-cache-dir --only-binary=:all: --no-deps --index-url "$url" prefix-atlas==0.1.0
+          "$RUNNER_TEMP/atlas/bin/prefix-atlas" tools/prefix-atlas/examples/freeinference-may17.tree --capacities 8822 | grep -Fx '8822,4547539,5684383'
