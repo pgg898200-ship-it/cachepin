@@ -19,11 +19,11 @@ The demo chooses a **1,177 µs** delay on the first 700 requests. On the next 30
 To install the commands in a virtual environment and replay your own trace, run
 
 ```sh
-python3 -m pip install https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/racecurve/packages/racecurve_tools-0.3.1-py3-none-any.whl#sha256=7d818d564e0e4bc58fd311854831e748bed40669713d9be764d10ead0f113a23
+python3 -m pip install https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/racecurve/packages/racecurve_tools-0.4.0-py3-none-any.whl#sha256=3b811c160185d42db7cf430c04685babd94e55715ae1120ce03a60e38111ad3d
 racecurve-demo your-paired-trace.csv --slo-us 6000 --budget-pct 25
 ```
 
-Version 0.3.1 includes [`racecurve-jaeger-v3` for Jaeger GetTrace and OTLP JSON](integrations/jaeger-fanout.md#replay-a-jaeger-v3-trace). It reads nanosecond timestamps directly from a file or standard input. The wheel also provides `racecurve-jaeger` for legacy Jaeger JSON and `racecurve-prometheus` for complete shadow histograms.
+Version 0.4.0 adds `racecurve-compare` to compare two timers on the same winner log or tagged OTLP observations. The wheel includes [`racecurve-jaeger-v3` for Jaeger GetTrace and OTLP JSON](integrations/jaeger-fanout.md#replay-a-jaeger-v3-trace). It reads nanosecond timestamps directly from a file or standard input. The wheel also provides `racecurve-jaeger` for legacy Jaeger JSON and `racecurve-prometheus` for complete shadow histograms.
 
 The wheel includes the example and requires only the Python standard library at runtime. For complete pairs, use the CSV header `primary_us,backup_us` and put one logical request on each row. Preserve each pair, including shared slowdowns. Two independently sampled latency histograms lose that information.
 

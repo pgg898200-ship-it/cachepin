@@ -64,6 +64,7 @@ integrations/test_prometheus_bounds.py
 packages/racecurve_tools-0.2.0-py3-none-any.whl
 packages/racecurve_tools-0.3.0-py3-none-any.whl
 packages/racecurve_tools-0.3.1-py3-none-any.whl
+packages/racecurve_tools-0.4.0-py3-none-any.whl
 packaging/README.md
 packaging/build_site.py
 packaging/build_wheel.py

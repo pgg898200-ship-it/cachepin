@@ -38,7 +38,7 @@ The index preprocesses N rows in O(N log N) time and O(N) space for a fixed SLO.
 
 ## Compare two timers on the same winner log
 
-From the source directory, use the existing observation CSV formats to ask how many additional backups an earlier timer launches, how many misses it prevents, and how much total response time it saves.
+With the 0.4.0 wheel installed, use `racecurve-compare` for files or pipe `racecurve-otlp trace.jsonl` into `racecurve-compare - --earlier-us 5 --later-us 15 --slo-us 10`. The equivalent source command below uses the existing observation CSV formats to ask how many additional backups an earlier timer launches, how many misses it prevents, and how much total response time it saves.
 
 ```sh
 printf 'winner,elapsed_us,old_delay_us\nbackup,8,5\n' | python3 compare_timers.py - --earlier-us 10 --later-us 15 --slo-us 14

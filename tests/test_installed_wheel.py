@@ -30,6 +30,15 @@ def main():
         observations = run("racecurve-otlp", ROOT / "integrations/race.otlp.jsonl")
         bounds = json.loads(run("racecurve-bounds", "-", "--slo-us", "10", "--delay-us", "15", data=observations))
         assert bounds["queries"][0]["backup_launches"] == [0, 1]
+        if args.wheel.name.startswith("racecurve_tools-0.4.0-"):
+            options = ["--earlier-us", "5", "--later-us", "15", "--slo-us", "10"]
+            path = work / "observations.csv"
+            path.write_text(observations)
+            paired = run("racecurve-compare", "-", *options, data=observations)
+            assert paired == run("racecurve-compare", path, *options)
+            assert json.loads(paired) == dict(requests=1, earlier_us=5, later_us=15, slo_us=10,
+                                              extra_launches=[0, 1], misses_prevented=[0, 1],
+                                              sum_response_saved_us=[0, 10])
         vector = ROOT / "integrations/moss-prometheus.json"
         options = ["--deadline-s", "60", "--delay-s", "10"]
         histogram = run("racecurve-prometheus", vector, *options)

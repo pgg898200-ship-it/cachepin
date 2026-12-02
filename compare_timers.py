@@ -3,7 +3,10 @@ import argparse
 import csv
 import json
 
-from bounds import nonnegative, read_pairs
+if __package__:
+    from .bounds import nonnegative, read_pairs
+else:
+    from bounds import nonnegative, read_pairs
 
 
 def in_window(duration, left, right):

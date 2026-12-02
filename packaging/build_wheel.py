@@ -17,7 +17,7 @@ def main():
         package = stage / "racecurve_tools"
         package.mkdir()
         (package / "__init__.py").write_text('"""RaceCurve paired-trace analysis tools."""\n')
-        for source in ("bounds.py", "integrations/otlp.py", "integrations/prometheus_bounds.py",
+        for source in ("bounds.py", "compare_timers.py", "integrations/otlp.py", "integrations/prometheus_bounds.py",
                        "integrations/jaeger_fanout.py", "integrations/jaeger_v3_fanout.py",
                        "packaging/demo.py", "examples/loopback.csv"):
             copyfile(ROOT / source, package / Path(source).name)
