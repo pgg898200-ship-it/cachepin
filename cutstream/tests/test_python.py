@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import select
 import subprocess
@@ -139,3 +140,30 @@ class CliInput(unittest.TestCase):
             finally:
                 if child.poll() is None:
                     child.kill()
+
+    def test_ollama_chat_split_stop(self):
+        # Visible deltas from ollama-python's test_client_chat_stream.
+        messages = [
+            {"role": "assistant", "content": "I "},
+            {"thinking": "don't know"},
+            {"role": "assistant", "content": "don't "},
+            {"tool_calls": [{"function": {"name": "lookup", "arguments": {"q": "know"}}}]},
+            {"role": "assistant", "content": "know."},
+        ]
+        data = b"".join(json.dumps({"message": m}).encode() + b"\n" for m in messages)
+        result = self.invoke(data + b"invalid unread tail\n", "--input-format", "ollama-chat",
+                             "--stop", "don't know")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"I ", b""))
+
+    def test_ollama_chat_terminal_and_failure(self):
+        prefix = '{"message":{"content":"雪 it "}}\n'.encode()
+        for tail, expected in [(b'{"done":true}\n', "雪 it "),
+                               (b'{"done":true,"message":{"content":"ok"}}\n', "雪 it ok")]:
+            result = self.invoke(prefix + tail, "--input-format", "ollama-chat")
+            self.assertEqual((result.returncode, result.stdout), (0, expected.encode()))
+        for tail in [b"", b'{"error":"failed"}\n', b'{"response":"wrong endpoint","done":true}\n',
+                     b'{"message":{"content":null}}\n', b'{"message":{"role":"user","content":"x"}}\n']:
+            with self.subTest(tail=tail):
+                result = self.invoke(prefix + tail, "--input-format", "ollama-chat")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "雪 ".encode())
