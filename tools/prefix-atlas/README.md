@@ -14,6 +14,24 @@ On Linux ARM64 (AArch64) or x86-64, install the prebuilt CLI with Python 3.9+ an
 python -m pip install --no-index --only-binary=:all: --find-links https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/dist/ prefix-atlas==0.1.0
 ```
 
+For a uv-managed project, add the package and bind it to the project index in `pyproject.toml`. Merge these entries with your existing dependencies and sources.
+
+```toml
+[project]
+# Alongside the project's existing name and version:
+dependencies = ["prefix-atlas==0.1.0"]
+
+[[tool.uv.index]]
+name = "prefix-atlas"
+url = "https://pgg898200-ship-it.github.io/cachepin/prefix-atlas/simple/"
+explicit = true
+
+[tool.uv.sources]
+prefix-atlas = { index = "prefix-atlas" }
+```
+
+Run `uv lock` and commit `uv.lock`. A fresh checkout can run `uv sync --frozen` and `uv run --frozen prefix-atlas --help`. The explicit index applies only to Prefix Atlas.
+
 With Python 3.9+ and a Unix-like C++17 toolchain, pip can build the source archive without a Git checkout. Pip downloads setuptools for the isolated build. The installed CLI has no Python runtime dependencies.
 
 ```sh
