@@ -60,6 +60,8 @@ A 25% duplicate budget permits nine launches on these 36 requests. For the p95 t
 
 Run `python3 external/check_paired_timers.py` from the source root, or supply `--source /path/to/moss_rounds.jsonl` for an offline run. The script verifies the upstream SHA-256, uses rounds 19–54 and masks the losing duration at a simulated 10 s timer. It compares an earlier and later policy on the same latent service times. The complete measured pairs supply a direct replay reference. The independent-subtraction baseline bounds each policy separately, subtracts endpoints and clips by the known sign, maximum timer shift per request, and deadline feasibility.
 
+![Across 36 GPUHedge requests, moving the backup from 30 s to 20 s permits 0–219.999989 total response seconds saved under separate bounds and 0–110 s with paired bounds. Direct replay of the complete pairs gives 110 s.](paired-timer-bounds.svg)
+
 | Change on 36 requests | Metric | Separate subtraction | Paired comparison | Complete pairs |
 | --- | --- | ---: | ---: | ---: |
 | 30 s to 20 s | Extra launches | 0 | 0 | 0 |

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" width="360" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Moving a backup timer from 30 to 20 seconds</title>
+  <desc id="desc">GPUHedge MOSS-TTS, 36 held-out requests. With only the simulated 10-second winner log, subtracting separately bounded timers permits 0 to 219.999989 total response seconds saved. Comparing both timers on each request permits 0 to 110 seconds. A separate replay of the complete pairs gives 110 seconds saved. Zero benefit remains possible from the winner log alone.</desc>
+  <style>
+    text { font-family: "Instrument Sans", Arial, sans-serif; fill: #141619 }
+    .heading { font-size: 20px; font-weight: 600 }
+    .label { font-size: 15px; font-weight: 600 }
+    .note { font-size: 13px }
+    .value { font: 14px "IBM Plex Mono", "DejaVu Sans Mono", monospace }
+    .end { text-anchor: end }
+    .axis { font: 13px "IBM Plex Mono", "DejaVu Sans Mono", monospace }
+    @media (prefers-reduced-motion: no-preference) {
+      .paired { transform-box: fill-box; transform-origin: left center; animation: narrow 650ms ease-out 1 }
+      @keyframes narrow { from { transform: scaleX(1.9999999) } to { transform: scaleX(1) } }
+    }
+  </style>
+  <rect width="360" height="340" fill="#FAFAFA"/>
+  <text class="heading" x="16" y="29">Move the backup from 30 s to 20 s</text>
+  <text class="note" x="16" y="54">36 held-out GPUHedge requests · MOSS-TTS</text>
+  <path d="M16 68H344" stroke="#DADDE1"/>
+  <text class="label" x="16" y="92">Total response time saved (seconds)</text>
+  <text class="note" x="16" y="113">Both ranges use the same 10 s winner log.</text>
+
+  <!-- One linear scale for both intervals and the complete-pair point. -->
+  <g fill="none" stroke="#DADDE1">
+    <path d="M20 139H340 M20 136v7 M180 136v7 M340 136v7 M20 175H340 M20 212H340 M20 252H340"/>
+  </g>
+  <g class="axis">
+    <text x="20" y="134">0</text>
+    <text x="180" y="134" text-anchor="middle">110</text>
+    <text x="340" y="134" text-anchor="end">220</text>
+  </g>
+  <text class="note" x="16" y="163">Subtract separate bounds</text>
+  <text class="value end" x="344" y="163">0–219.999989</text>
+  <rect x="20" y="172" width="319.999984" height="6" fill="#141619"/>
+
+  <text class="note" x="16" y="200">Compare within each request</text>
+  <text class="value end" x="344" y="200">0–110</text>
+  <rect class="paired" x="20" y="209" width="160" height="6" fill="#315BFF"/>
+
+  <text class="note" x="16" y="239">Replay the complete pairs</text>
+  <text class="value end" x="344" y="239">110</text>
+  <path d="M180 246l6 6-6 6-6-6z" fill="#141619"/>
+
+  <path d="M16 275H344" stroke="#DADDE1"/>
+  <text class="note" x="16" y="300">The log permits zero saving. The point uses</text>
+  <text class="note" x="16" y="318">both recorded durations for all 36 requests.</text>
+</svg>

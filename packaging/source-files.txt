@@ -47,6 +47,7 @@ external/check_launch_bounds.py
 external/check_paired_timers.py
 external/check_prometheus.py
 external/moss.py
+external/paired-timer-bounds.svg
 external/results.json
 external/test_moss.py
 integrations/README.md
