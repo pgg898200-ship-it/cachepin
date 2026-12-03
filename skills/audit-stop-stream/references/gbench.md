@@ -2,7 +2,19 @@
 
 The [gbench GAIA2 test](https://github.com/google-deepmind/gbench/blob/56b6a388cdc9b1e49fb4712252426aaca90818ef/tests/test_gaia2_toolbench_content_rejections_and_stop.py#L117-L132) uses six OpenAI-compatible chat chunks. One contains `Observation:` in its reasoning field. Three later content deltas split `<end_action>` across their boundaries. This example compares where the gbench reader and Cutstream recognize that stop.
 
-From the gbench checkout at `56b6a388cdc9b1e49fb4712252426aaca90818ef`, install the test dependencies with `python -m pip install -e . pytest pytest-asyncio` in a fresh environment. Install the skill in this checkout and install Cutstream as described in [the skill guide](../SKILL.md).
+Start from a fresh gbench checkout with Git, Node.js/npm and Python. These commands select the tested fixture, install its test dependencies and add the replay skill to the checkout for Codex.
+
+```sh
+git clone https://github.com/google-deepmind/gbench.git
+cd gbench
+git checkout --detach 56b6a388cdc9b1e49fb4712252426aaca90818ef
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -e . pytest pytest-asyncio
+npx --yes skills add pgg898200-ship-it/cachepin --skill audit-stop-stream -a codex -y
+```
+
+Install Cutstream into the same environment using the [wheel or source instructions](../SKILL.md#install-cutstream).
 
 In `test_the_stream_is_read_until_the_answer_holds_a_stop_sequence`, insert these lines immediately before `out = GRUN.read_stream(chunks, STOPS)`. This writes the six test messages to a local file and restores the iterator for the original assertions.
 
