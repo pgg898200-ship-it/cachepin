@@ -91,7 +91,17 @@ cmake --install build-cutstream
 
 Configure the consuming project with `-DCMAKE_PREFIX_PATH=/path/to/cutstream-prefix`. In its CMakeLists.txt, call `find_package(cutstream CONFIG REQUIRED)` and link `cutstream::cutstream`. The prefix can be moved before configuring the consumer. The 0.2.0 source archive includes the CMake project at its root.
 
-### Install on hosts without a compiler
+### Install the prebuilt Linux wheel
+
+For CPython 3.12 on x86-64 Linux with glibc 2.34 or later, install the verified 0.2.0 wheel directly:
+
+```sh
+python -m pip install --no-index --no-deps --only-binary=:all: 'https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/c43325c31644ad448237ec9f7466aca44ceca511/cutstream/release/wheels/pgg_cutstream-0.2.0-cp312-cp312-manylinux_2_34_x86_64.whl#sha256=c2865dc66a1da082776e515712412e14af159b69933df5346000b9af072571df'
+```
+
+The URL pins both the release artifact and its SHA-256. The wheel contains the stable 0.2.0 CLI with raw and Ollama generate input. [Build and verification commands](release/wheels/README.md)
+
+### Build a wheel for other hosts
 
 Build the wheel on a machine or container matching the target's CPython version, architecture and system libraries. For Linux with GCC, use a builder with Python development headers, pip, setuptools 77 or newer, and wheel installed. Start in an empty directory:
 
