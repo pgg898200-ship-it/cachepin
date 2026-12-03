@@ -38,11 +38,15 @@ The index preprocesses N rows in O(N log N) time and O(N) space for a fixed SLO.
 
 ## Compare two timers on the same winner log
 
-With the 0.4.0 wheel installed, use `racecurve-compare` for files or pipe `racecurve-otlp trace.jsonl` into `racecurve-compare - --earlier-us 5 --later-us 15 --slo-us 10`. The equivalent source command below uses the existing observation CSV formats to ask how many additional backups an earlier timer launches, how many misses it prevents, and how much total response time it saves.
+Install the [0.4.0 wheel](README.md#replay-the-sample) in a Python 3.10+ environment. This example replays one request whose backup launched after 5 µs and won at 8 µs. Compare a 10 µs timer with a 15 µs timer on that same request.
 
 ```sh
-printf 'winner,elapsed_us,old_delay_us\nbackup,8,5\n' | python3 compare_timers.py - --earlier-us 10 --later-us 15 --slo-us 14
+printf 'winner,elapsed_us,old_delay_us\nbackup,8,5\n' | racecurve-compare - --earlier-us 10 --later-us 15 --slo-us 14
 ```
+
+The JSON gives `extra_launches: [0, 1]`, `misses_prevented: [0, 1]` and `sum_response_saved_us: [0, 5]`. The winning backup took 3 µs. The canceled primary could have completed before either proposed timer, so the guaranteed saving is zero.
+
+For a file, replace `-` with the observation CSV path. For tagged OTLP spans, pipe `racecurve-otlp trace.jsonl` into the same command. From a checkout, `python3 compare_timers.py` accepts the same arguments.
 
 All three quantities describe the move from the later timer to the earlier timer. The JSON gives individually attainable lower and upper bounds for each metric on the recorded cohort. Different metrics can reach their extremes on different assignments of the unseen durations. The response sum is in microseconds across requests. Divide its endpoints by the request count for a mean saving.
 
