@@ -5,7 +5,7 @@ description: Diagnose a missing or leaked stop string in a streamed chat complet
 
 # Audit streaming stop strings
 
-Use an ordered capture containing one parsed chat-completion chunk per JSONL line for one request. Keep each original content delta intact. For SSE input, decode events first. The reader handles the selected choice's append-only `delta.content`. It skips role, tool-call and usage-only events. To test gateway-side filtering, capture the stream before that filter. A provider may already have removed its own marker.
+Use an ordered capture containing one parsed chat-completion chunk per JSONL line for one request. Keep each original content delta intact. For a saved OpenAI-compatible SSE response, [decode its events with the Tapes capture reader](references/tapes.md). The reader handles the selected choice's append-only `delta.content`. It skips role, tool-call and usage-only events. To test gateway-side filtering, capture the stream before that filter. A provider may already have removed its own marker.
 
 ## Install Cutstream
 
