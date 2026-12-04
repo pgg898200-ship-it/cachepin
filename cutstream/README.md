@@ -101,6 +101,28 @@ python -m pip install --no-index --no-deps --only-binary=:all: 'https://raw.gith
 
 The URL pins both the release artifact and its SHA-256. The wheel contains the stable 0.2.0 CLI with raw and Ollama generate input. [Build and verification commands](release/wheels/README.md)
 
+### Resolve Cutstream by package name
+
+On CPython 3.12 with x86-64 Linux and glibc 2.34 or newer, install the published wheel by name:
+
+```sh
+python -m pip install --index-url https://pgg898200-ship-it.github.io/cachepin/cutstream/simple/ --only-binary=:all: pgg-cutstream==0.2.0
+```
+
+For a uv project, add `pgg-cutstream==0.2.0` to `project.dependencies` and add these tables to `pyproject.toml`. The named index supplies only Cutstream. Other dependencies keep their configured sources.
+
+```toml
+[tool.uv.sources]
+pgg-cutstream = { index = "cutstream" }
+
+[[tool.uv.index]]
+name = "cutstream"
+url = "https://pgg898200-ship-it.github.io/cachepin/cutstream/simple/"
+explicit = true
+```
+
+Run `uv lock`, then `uv sync --locked`. The index exposes the published wheel and source distribution with their SHA-256 hashes. On platforms without a matching wheel, building from source requires a C++17 compiler and Python development headers.
+
 ### Build a wheel for other hosts
 
 Build the wheel on a machine or container matching the target's CPython version, architecture and system libraries. For Linux with GCC, use a builder with Python development headers, pip, setuptools 77 or newer, and wheel installed. Start in an empty directory:
