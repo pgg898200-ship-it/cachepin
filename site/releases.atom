@@ -3,7 +3,7 @@
   <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom</id>
   <title>PGG Engineering release notes</title>
   <subtitle>Runnable examples and measured results from PGG Engineering.</subtitle>
-  <updated>2026-12-03T16:54:10Z</updated>
+  <updated>2026-12-04T16:57:35Z</updated>
   <author>
     <name>PGG Engineering</name>
     <uri>https://github.com/pgg898200-ship-it</uri>
@@ -11,6 +11,14 @@
   <link rel="self" type="application/atom+xml" href="https://pgg898200-ship-it.github.io/cachepin/releases.atom"/>
   <link rel="alternate" type="text/html" href="https://github.com/pgg898200-ship-it/streamsieve/blob/main/PRODUCTS.md"/>
   <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <entry>
+    <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#rankfence-mcp-discovery</id>
+    <title>Run the example in RankFence’s MCP tool schema</title>
+    <updated>2026-12-04T16:57:35Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/pgg898200-ship-it/streamsieve/blob/b24ff4b33aca4533e54d7bb276a2bf300d536d3b/remote-mcp/README.md#run-the-example-advertised-by-the-mcp-server"/>
+    <link rel="related" type="text/html" title="Hosted discovery schema and protocol tests" href="https://github.com/pgg898200-ship-it/streamsieve/commit/5d808c6ec4f71d5cee44383aa3ebbca78f4fa6f1"/>
+    <summary>The hosted rankfence_analyze tool describes all five inputs and supplies a runnable example through tools/list. The Python MCP SDK sends two ranked lists containing four IDs. The replay certifies document a after two simulated reads and checks the winner against exhaustive fusion.</summary>
+  </entry>
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#racecurve-paired-timer-comparison</id>
     <title>How much time could an earlier hedge timer save on the same requests?</title>
