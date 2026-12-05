@@ -23,3 +23,7 @@ tar xzf "$archive"
 runtime/bin/python -m unittest discover -s pgg_cutstream-0.2.0/tests -p test_python.py
 runtime/bin/python pgg_cutstream-0.2.0/examples/verify_conformance.py
 ```
+
+## CPython 3.13
+
+The [CPython 3.13 wheel](https://pgg898200-ship-it.github.io/cachepin/cutstream/dist/pgg_cutstream-0.2.0-cp313-cp313-manylinux_2_34_x86_64.whl) targets the regular, GIL-enabled ABI on the same x86-64/glibc platform. Use the commands above with CPython 3.13.18 (uv-managed python-build-standalone), setuptools 84.2.1 and wheel 0.48.0. Two uncached builds from the verified release source produced the same repaired wheel with SHA-256 `dc3b02d2f8c417f4749b27821b77a645e1a17da111807bc4e6b09b77b3e007ef`. Both the Debian CPython 3.13.5 and uv-managed 3.13.18 interpreters passed the release tests with source builds disabled.
