@@ -103,7 +103,7 @@ The URL pins both the release artifact and its SHA-256. The wheel contains the s
 
 ### Resolve Cutstream by package name
 
-On CPython 3.12 with x86-64 Linux and glibc 2.34 or newer, install the published wheel by name:
+On standard CPython 3.12 or 3.13 with x86-64 Linux and glibc 2.34 or newer, install the published wheel by name:
 
 ```sh
 python -m pip install --index-url https://pgg898200-ship-it.github.io/cachepin/cutstream/simple/ --only-binary=:all: pgg-cutstream==0.2.0
@@ -121,7 +121,7 @@ url = "https://pgg898200-ship-it.github.io/cachepin/cutstream/simple/"
 explicit = true
 ```
 
-Run `uv lock`, then `uv sync --locked`. The index exposes the published wheel and source distribution with their SHA-256 hashes. On platforms without a matching wheel, building from source requires a C++17 compiler and Python development headers.
+Run `uv lock`, then `uv sync --locked`. The index exposes the published wheels and source distribution with their SHA-256 hashes. On platforms without a matching wheel, building from source requires a C++17 compiler and Python development headers.
 
 ### Build a wheel for other hosts
 
