@@ -121,7 +121,18 @@ url = "https://pgg898200-ship-it.github.io/cachepin/cutstream/simple/"
 explicit = true
 ```
 
-Run `uv lock`, then `uv sync --locked`. The index exposes the published wheels and source distribution with their SHA-256 hashes. On platforms without a matching wheel, building from source requires a C++17 compiler and Python development headers.
+Run `uv lock`, then `uv sync --locked`. The index exposes the published wheels and source distribution with their SHA-256 hashes. If pip reports “No matching distribution” for the wheel or for `setuptools>=77`, use the source install below.
+
+### Install from source when no wheel matches
+
+On a host with Python development headers and a C++17 compiler, install the hash-pinned source archive in your virtual environment. The archive URL selects Cutstream. The index supplies its build dependencies inside pip's isolated build environment.
+
+```sh
+python -m pip install --index-url https://pypi.org/simple \
+  'pgg-cutstream @ https://pgg-cutstream.tancurl3.chatgpt.site/pgg_cutstream-0.2.0.tar.gz#sha256=0ab30eda1873369d934d49fb3556c6472020076d56df8113552681d27f6f1590'
+```
+
+Use your normal build-dependency mirror in place of PyPI if it carries the setuptools version required by the archive. On Linux with GCC, set `CC=gcc CXX=g++` if Python's configured compiler is unavailable. The project-only index hosts Cutstream artifacts, so using it as the sole pip index for an isolated source build leaves setuptools unresolved.
 
 ### Build a wheel for other hosts
 
