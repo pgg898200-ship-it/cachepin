@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">EdgeChime • GeoJSON bounding boxes</title>
+  <desc id="desc">At 18 degrees south, moving from 179 degrees east to 179 degrees west stays inside the Fiji bounding box. The full nine-move replay yields 12 physical callbacks and 8 actual zone events.</desc>
+  <rect width="1200" height="630" fill="#FAFAFA"/>
+  <g font-family="Instrument Sans, Arial, sans-serif" fill="#141619">
+    <text x="56" y="95" font-size="27" font-weight="600">EdgeChime</text>
+    <text x="56" y="224" font-size="57" font-weight="600">A GeoJSON box</text>
+    <text x="56" y="289" font-size="57" font-weight="600">can wrap at 180°.</text>
+    <text x="56" y="363" font-size="26">Track a single subscription across</text>
+    <text x="56" y="400" font-size="26">both sides of the antimeridian.</text>
+  </g>
+  <path d="M544 64V566" stroke="#DADDE1" stroke-width="2"/>
+  <svg x="574" y="72" width="570" height="494" viewBox="0 0 360 312" role="img" aria-labelledby="route-title route-desc">
+  <title id="route-title">Crossing the date line inside one Fiji bounding box</title>
+  <desc id="route-desc">At latitude 18° south, the point moves from 179° east to 179° west. Both positions are inside the RFC 7946 Fiji bounding box, which extends from 177° east to 178° west across 180°. The split index reports two physical callbacks. EdgeChime combines them by zone ID and emits zero events. Across nine moves the respective totals are 12 and 8.</desc>
+  <style>
+    text { font-family: "Instrument Sans", Arial, sans-serif; fill: #141619 }
+    .heading { font-size: 20px; font-weight: 600 }
+    .body { font-size: 14px }
+    .caption { font-size: 13px }
+    .code { font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace; font-size: 14px }
+    .right { text-anchor: end }
+    .middle { text-anchor: middle }
+    .blue { fill: #315BFF }
+    @media (prefers-reduced-motion: no-preference) {
+      .arrival { animation: move 750ms ease-in-out 1 }
+      @keyframes move { from { transform: translateX(-88px) } to { transform: translateX(0) } }
+    }
+  </style>
+  <rect width="360" height="312" fill="#FAFAFA"/>
+  <text class="heading" x="16" y="29">One zone across the date line</text>
+  <text class="caption" x="16" y="51">Fiji bounding box · longitude at 18°S</text>
+
+  <!-- The five-degree interval is continuous on this unwrapped longitude axis. -->
+  <path d="M68 86V72H288V86" fill="none" stroke="#141619" stroke-width="1.5"/>
+  <text class="code" x="68" y="104" text-anchor="middle">177°E</text>
+  <text class="code" x="288" y="104" text-anchor="middle">178°W</text>
+  <path d="M200 74V82 M200 106V160" stroke="#DADDE1" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text class="code middle" x="200" y="101">180°</text>
+  <path d="M32 126H328" stroke="#DADDE1"/>
+  <path d="M156 126H244" stroke="#141619" stroke-width="2"/>
+  <path d="M192 121l7 5-7 5" fill="none" stroke="#141619" stroke-width="2"/>
+  <circle cx="156" cy="126" r="5" stroke="#141619" stroke-width="2" fill="#FAFAFA"/>
+  <circle class="arrival" cx="244" cy="126" r="6" fill="#315BFF"/>
+  <text class="code middle" x="156" y="152">179°E</text>
+  <text class="code middle" x="244" y="152">179°W</text>
+  <text class="caption middle" x="156" y="171">Start</text>
+  <text class="caption middle" x="244" y="171">End</text>
+  <path d="M16 186H344" stroke="#DADDE1"/>
+
+  <text class="caption" x="16" y="208">This move</text>
+  <text class="body" x="16" y="231">Split rectangles</text>
+  <text class="code right" x="344" y="231">leave + enter</text>
+  <text class="body" x="16" y="254">Original zone ID</text>
+  <text class="code right blue" x="344" y="254">0 events</text>
+  <path d="M16 270H344" stroke="#DADDE1"/>
+  <text class="caption" x="16" y="293">9 moves · 12 rectangle callbacks · 8 zone events</text>
+</svg>
+
+</svg>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross the date line inside one geofence · EdgeChime × Leaflet</title>
+<meta name="description" content="Replay nine position updates around the Fiji GeoJSON bounding box. See why two date-line crossings produce four extra callbacks when each rectangle fires separately.">
+<link rel="canonical" href="https://pgg898200-ship-it.github.io/cachepin/edgechime/antimeridian/">
+<link rel="alternate" type="text/markdown" href="result.md" title="Plain-text result and replay">
+<link rel="alternate" type="application/atom+xml" href="../../releases.atom" title="PGG Engineering release notes">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pgg898200-ship-it.github.io/cachepin/edgechime/antimeridian/">
+<meta property="og:title" content="Cross the date line inside one geofence">
+<meta property="og:description" content="Nine moves around the Fiji bounding box. Twelve rectangle callbacks become eight zone events when both halves share an ID.">
+<meta property="og:image" content="https://pgg898200-ship-it.github.io/cachepin/edgechime/antimeridian/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A point crosses the date line from 179°E to 179°W while staying inside the Fiji box. The geographic zone reports zero changes on this move.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pgg898200-ship-it.github.io/cachepin/edgechime/antimeridian/share.png">
+<meta name="twitter:image:alt" content="Two samples inside the Fiji zone, on opposite sides of the date line. Crossing between them emits zero zone events.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+@font-face{font-family:"Instrument Sans";src:url("../../tools/fonts/instrument-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../../tools/fonts/ibm-plex-mono.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:light;background:#fafafa;color:#141619;font:18px/1.55 "Instrument Sans",Arial,sans-serif}
+body{max-width:54rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(2.5rem,7vw,4.4rem);line-height:1;letter-spacing:-.055em;max-width:14ch;margin:.35em 0}
+h2{font-size:clamp(1.55rem,3vw,2rem);letter-spacing:-.035em;line-height:1.1;margin-bottom:.45em}
+a{color:inherit;text-underline-offset:.16em}a:hover{color:#315bff}
+header,section,footer{border-bottom:1px solid #dadde1;padding:1.45rem 0}
+header p:last-child{max-width:48ch;font-size:1.18rem}
+figure{max-width:34rem;margin:1rem auto}
+figure img{width:100%;display:block}figcaption,footer{font-size:.9rem}
+#map{height:15rem;background:#fafafa;border:1px solid #dadde1;margin:.8rem 0}
+button{font:inherit;font-weight:600;color:inherit;border:1px solid #141619;background:#fafafa;padding:.45rem .85rem;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #315bff;outline-offset:3px}
+button:hover{background:#dadde1}.controls{display:flex;flex-wrap:wrap;gap:.6rem}
+code,output,.value{font-family:"IBM Plex Mono",monospace;font-size:.87em}
+output{display:block;padding:.75rem 0;min-height:3rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.94rem}
+th,td{text-align:left;padding:.4rem;border-bottom:1px solid #dadde1}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}table caption{text-align:left}
+nav{font-size:.89rem}section p+p{margin-top:.65em}
+</style>
+</head>
+<body>
+<nav><a href="../../tools/#edgechime">Tool directory</a> / EdgeChime × Leaflet</nav>
+<header><h1>Cross the date line inside one geofence</h1>
+<p>A tracker moves from 179°E to 179°W at 18°S. Both samples lie inside the same Fiji bounding box. A subscriber should receive zero zone changes.</p></header>
+<main>
+<figure><img src="route.svg" alt="From 179°E to 179°W, the point switches rectangular pieces inside one Fiji zone. The two rectangle callbacks yield zero logical zone events."><figcaption>Fiji uses the five-degree box in RFC 7946. Its companion zone covers the other 355° at the same latitudes.</figcaption></figure>
+<section aria-labelledby="replay"><h2 id="replay">Replay the nine moves in Leaflet</h2>
+<p>The route starts at 176°E, 18°S in the companion zone. Step through the recorded samples to see each rectangle callback count and the events sent to subscribers. The vertical dashed line marks 180°.</p>
+<div id="interactive" hidden>
+<div id="map" aria-label="Geographic map showing the sampled positions and the Fiji bounding box"></div>
+<div class="controls"><button id="step" type="button">Next move</button><button id="reset" type="button">Restart route</button></div>
+<output id="status" aria-live="polite"></output></div>
+<p id="fallback">The complete route and counts follow.</p>
+<table><caption>Sampled endpoints in (longitude, latitude) degrees. The initial membership check is excluded.</caption>
+<thead><tr><th scope="col">Move to</th><th scope="col">Rectangles</th><th scope="col">Zone events</th></tr></thead>
+<tbody>
+<tr><td>(177, −18)</td><td>2</td><td>2</td></tr>
+<tr><td>(179, −18)</td><td>0</td><td>0</td></tr>
+<tr><td>(−179, −18)</td><td>2</td><td>0</td></tr>
+<tr><td>(−178, −18)</td><td>2</td><td>2</td></tr>
+<tr><td>(180, −18)</td><td>2</td><td>2</td></tr>
+<tr><td>(−180, −18)</td><td>0</td><td>0</td></tr>
+<tr><td>(179, −18)</td><td>2</td><td>0</td></tr>
+<tr><td>(179, −16)</td><td>1</td><td>1</td></tr>
+<tr><td>(179, −20)</td><td>1</td><td>1</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">9 moves</th><td><strong>12</strong></td><td><strong>8</strong></td></tr></tfoot></table>
+<p>Moves 3 and 7 each trigger a leave and an enter between two pieces of Fiji. Both pieces have zone ID 0, so the geographic adapter suppresses those four callbacks.</p></section>
+<section><h2>Use a GeoJSON box with a Leaflet tracker</h2>
+<p>Pass a static box as <code>[west, south, east, north]</code>. When west exceeds east, the box spans the date line. Wrap each Leaflet position with <code>latlng.wrap()</code> and pass longitude before latitude to <code>zones.move</code>. The callback receives the original zone index and an enter/leave flag.</p>
+<p>Membership compares two sampled endpoints. West and south edges are included. East and north edges are excluded. Polygon interiors, altitude and crossings between samples require separate handling.</p>
+<p><a href="https://github.com/pgg898200-ship-it/streamsieve/blob/ee138b023071e32a528062e07785fbd4692652c2/edgechime/examples/antimeridian/README.md#track-a-leaflet-marker-in-a-wrapped-world">Run the pinned Leaflet example</a> · <a href="result.md">Plain-text replay and output</a> · <a href="https://datatracker.ietf.org/doc/html/rfc7946#section-5.2">RFC 7946 §5.2</a></p></section>
+</main>
+<footer><a href="../">Cartesian Leaflet floor map</a> · <a href="https://huggingface.co/spaces/pgg-engineering/edgechime">Hugging Face Cartesian zone explorer</a> · <a href="../../releases.atom">Release feed</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="replay.mjs"></script>
+</body></html>
