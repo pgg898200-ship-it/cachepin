@@ -9,16 +9,17 @@ Use an ordered capture containing one parsed chat-completion chunk per JSONL lin
 
 ## Install Cutstream
 
-Use the project's Python environment. On CPython 3.12 for x86-64 Linux with glibc 2.34 or newer, install the prebuilt 0.2.0 wheel:
+In the project's virtual environment, install the prebuilt wheel on standard CPython 3.12 or 3.13 for x86-64 Linux with glibc 2.34 or newer.
 
 ```sh
-python -m pip install --no-index --no-deps --only-binary=:all: 'https://raw.githubusercontent.com/pgg898200-ship-it/cachepin/c43325c31644ad448237ec9f7466aca44ceca511/cutstream/release/wheels/pgg_cutstream-0.2.0-cp312-cp312-manylinux_2_34_x86_64.whl#sha256=c2865dc66a1da082776e515712412e14af159b69933df5346000b9af072571df'
+python -m pip install --index-url https://pgg898200-ship-it.github.io/cachepin/cutstream/simple/ --only-binary=:all: pgg-cutstream==0.2.0
 ```
 
-On other hosts with Python 3.10+, Python development headers and a C++17 compiler, build the pinned 0.2.0 source distribution. If Python's configured compiler is unavailable on Linux, select an installed toolchain such as GCC with `CC=gcc CXX=g++` before the command.
+On other hosts with Python 3.10+, Python development headers and a C++17 compiler, install the pinned source archive. PyPI supplies the build dependencies. If Python's configured compiler is unavailable on Linux, select an installed toolchain such as GCC with `CC=gcc CXX=g++` before the command.
 
 ```sh
-python -m pip install 'https://pgg-cutstream.tancurl3.chatgpt.site/pgg_cutstream-0.2.0.tar.gz#sha256=0ab30eda1873369d934d49fb3556c6472020076d56df8113552681d27f6f1590'
+python -m pip install --index-url https://pypi.org/simple \
+  'pgg-cutstream @ https://pgg-cutstream.tancurl3.chatgpt.site/pgg_cutstream-0.2.0.tar.gz#sha256=0ab30eda1873369d934d49fb3556c6472020076d56df8113552681d27f6f1590'
 ```
 
 ## Replay a split stop string
