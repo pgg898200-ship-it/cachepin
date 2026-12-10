@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does a forecast need a new score? · RecastCRPS</title>
+<meta name="description" content="Compare scoring 9,207 GEFS member submissions with scoring 297 completed forecasts. Replay RecastCRPS and scoringrules on three storms.">
+<link rel="canonical" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/">
+<link rel="alternate" type="text/markdown" href="result.md" title="Plain-text result and commands">
+<link rel="alternate" type="application/atom+xml" href="../releases.atom" title="Release notes">
+<meta property="og:type" content="article"><meta property="og:url" content="https://pgg898200-ship-it.github.io/cachepin/recastcrps/">
+<meta property="og:title" content="When does a forecast need a new score?">
+<meta property="og:description" content="9,207 member submissions or 297 completed forecasts. Replay RecastCRPS and scoringrules on three storms.">
+<meta property="og:image" content="https://pgg898200-ship-it.github.io/cachepin/recastcrps/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RecastCRPS and Numba batch took 0.678 and 0.697 µs per update, or 17.517 and 5.380 µs per completed cycle.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pgg898200-ship-it.github.io/cachepin/recastcrps/share.png">
+<style>
+@font-face{font-family:'Instrument Sans';src:url('../tools/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('../tools/fonts/ibm-plex-mono.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box}:root{font:18px/1.55 'Instrument Sans',Arial,sans-serif;color:#141619;background:#fafafa}
+body{margin:auto;max-width:51rem;padding:clamp(16px,4vw,52px)}nav,footer{font-size:.9rem}h1,h2{line-height:1.08;letter-spacing:-.04em}
+h1{font-size:clamp(2.5rem,6.5vw,4rem);max-width:16ch;margin:.55em 0 .3em}h2{font-size:clamp(1.5rem,3vw,2rem);border-top:1px solid #dadde1;padding-top:1em}
+h1+p{font-size:1.15rem;max-width:55ch}a{color:inherit;text-underline-offset:.16em}img{display:block;width:100%;max-width:31rem;height:auto;margin:1.5rem auto}
+code,td:nth-child(n+2){font-family:'IBM Plex Mono',monospace;font-size:.89em}pre{overflow:auto;background:#fff;border:1px solid #dadde1;padding:.8rem;font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,2vw,1rem)}th,td{padding:.45em .2em;border-bottom:1px solid #dadde1;text-align:right}th:first-child,td:first-child{text-align:left}a:focus-visible,pre:focus-visible{outline:2px solid #315bff}footer{border-top:1px solid #dadde1;padding:1rem 0}
+</style></head><body><nav><a href="../tools/#recastcrps">Tool directory</a> / RecastCRPS</nav><main>
+<h1 id="when-does-a-forecast-need-a-new-score">When does a forecast need a new score?</h1>
+<p>A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl.</p>
+<p><img src="scoring-frequency.svg" alt="With setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds." /></p>
+<h2 id="score-each-member-submission">Score each member submission</h2>
+<p>For each of 32 storm and verifying-time pairs, the first complete forecast initialized the ensemble. The next 297 complete forecasts supplied <strong>9,207 member submissions</strong>, including 471 unchanged winds. RecastCRPS replaced one named member and returned its score immediately. A batch calculation constructed the intermediate forecasts and scored each group together after its submissions were available.</p>
+<p>Including setup, RecastCRPS took 0.678 µs per submission and Numba batch took 0.697 µs. Their seven run averages overlapped (0.603–0.746 and 0.687–0.813 µs respectively). With setup excluded, the score loops took 0.279 and 0.273 µs per submission. Calling the public scoringrules Numba API separately for each submission took 25.667 µs per score with setup excluded.</p>
+<h2 id="score-only-completed-cycles">Score only completed cycles</h2>
+<p>For one score per completed forecast, the methods started from the same lists of wind estimates. The Numba batch took 5.380 µs per cycle across <strong>297 scored cycles</strong>, including conversion and scoring. RecastCRPS updated every slot and scored once at the end of the cycle, taking 17.517 µs. A verifier that can wait for complete forecasts can use this batch path directly.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Every submission (µs/update)</th>
+<th style="text-align: right;">Completed only (µs/cycle)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RecastCRPS</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">17.517</td>
+</tr>
+<tr class="even">
+<td>scoringrules NumPy, one call per score</td>
+<td style="text-align: right;">45.506</td>
+<td style="text-align: right;">48.399</td>
+</tr>
+<tr class="odd">
+<td>scoringrules Numba, one call per score</td>
+<td style="text-align: right;">25.680</td>
+<td style="text-align: right;">30.070</td>
+</tr>
+<tr class="even">
+<td>scoringrules NumPy, batch</td>
+<td style="text-align: right;">1.176</td>
+<td style="text-align: right;">8.367</td>
+</tr>
+<tr class="odd">
+<td>scoringrules Numba, batch</td>
+<td style="text-align: right;">0.697</td>
+<td style="text-align: right;">5.380</td>
+</tr>
+</tbody>
+</table>
+<p>Both columns include setup. Each value is the median of seven whole-replay averages after a warm-up on one pinned Intel Xeon Platinum 8370C core. Setup includes the 4,097-value support and initial members for RecastCRPS, or construction of the intermediate matrices for the per-submission batch. Disk I/O and compilation are excluded. Individual request latencies were not measured.</p>
+<p>The archives contain complete forecast snapshots in integer knots. The replay simulates within-cycle arrival in CSV column order. All five methods agreed within 10⁻¹⁰ knots for the scored cases. For cycles with missing members, use the <a href="https://github.com/pgg898200-ship-it/streamsieve/blob/dd2373fcaea58aae7f868d57d78098e9684f2b65/integrations/recastcrps/examples/README.md#score-forecasts-with-missing-members-in-xskillscore">separate xskillscore replay</a>.</p>
+<h2 id="run-the-comparison">Run the comparison</h2>
+<p>Start in an empty directory on x86-64 or ARM64 Linux with glibc 2.24 or newer, CPython 3.12, Git and taskset. The command installs the hash-checked RecastCRPS 0.1.0 wheel and scoringrules 0.12.0, then writes the individual timing trials to <code>replay.json</code>. The final line prints <code>32 9207 297</code> for initialized ensembles, member submissions and completed cycles.</p>
+<pre class="sh"><code>git init -q storm-replay
+cd storm-replay
+git fetch -q --depth=1 https://github.com/pgg898200-ship-it/streamsieve.git 603ebc60f7db55d71ecc9c3d4364dd9e278b350f
+git checkout -q --detach FETCH_HEAD
+cd integrations/recastcrps
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/a7d9cd5a77f8cb995b8106eb0c671f949d7c108f/integrations/recastcrps/wheels/requirements-linux-cp312.txt
+python -m pip install &#39;scoringrules[numba]==0.12.0&#39; &#39;numpy==2.3.5&#39; &#39;scipy==1.17.0&#39; &#39;numba==0.68.1&#39; &#39;llvmlite==0.50.0&#39; &#39;array-api-compat==1.16.0&#39;
+cpu=$(python -c &#39;import os; print(min(os.sched_getaffinity(0)))&#39;)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 taskset -c &quot;$cpu&quot; python comparison/storm_revisions.py &gt; replay.json
+python -c &#39;import json; d=json.load(open(&quot;replay.json&quot;)); print(d[&quot;panels&quot;], d[&quot;revisions&quot;], d[&quot;completed_cycle_comparison&quot;][&quot;cycles&quot;])&#39;</code></pre>
+<p>The December 10 measurement comes from the pinned comparison branch. It builds on the Beryl fixtures proposed in PR #18. <a href="https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.py">Benchmark source</a> · <a href="https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.json">Seven timing trials and versions</a> · <a href="https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/replay/README.md">Forecast data and attribution</a> · <a href="https://github.com/pgg898200-ship-it/streamsieve/pull/18">Beryl fixture PR</a></p>
+</main><footer><a href="result.md">Plain-text result and replay</a> · <a href="../releases.atom">Release feed</a></footer></body></html>

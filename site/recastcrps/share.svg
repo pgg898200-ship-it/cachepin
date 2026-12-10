@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">RecastCRPS • Scoring a weather ensemble</title>
+<desc id="desc">RecastCRPS and scoringrules Numba batch took 0.678 and 0.697 microseconds per member update. Scoring complete cycles took 17.517 and 5.380 microseconds per cycle on the same replay.</desc>
+<rect width="1200" height="630" fill="#FAFAFA"/>
+<g fill="#141619" font-family="Instrument Sans, Arial, sans-serif">
+<text x="56" y="92" font-size="28" font-weight="600">RecastCRPS</text>
+<text x="56" y="221" font-size="52" font-weight="600">Score the revision</text>
+<text x="56" y="282" font-size="52" font-weight="600">or the full forecast?</text>
+<text x="56" y="359" font-size="26">Two scoring schedules on 297</text>
+<text x="56" y="395" font-size="26">complete hurricane forecast cycles.</text>
+</g>
+<path d="M602 48V582" stroke="#DADDE1" stroke-width="2"/>
+<svg x="648" y="30" width="506" height="570" viewBox="0 0 360 404">
+<style>
+text { fill:#141619; font-family:"Instrument Sans", Arial, sans-serif }
+.head {font-size:19px;font-weight:600} .label {font-size:16px;font-weight:600} .note {font-size:13px}
+.value {font:13px "IBM Plex Mono","DejaVu Sans Mono",monospace} .right {text-anchor:end}
+.track {stroke:#DADDE1;stroke-width:1.5}
+@media (prefers-reduced-motion:no-preference) {
+  .reveal {animation: report 1.2s steps(31,end) 1}
+  @keyframes report {from {width:0} to {width:328px}}
+}
+</style>
+<rect width="360" height="404" fill="#FAFAFA"/>
+<text x="16" y="28" class="head">When do you score the forecast?</text>
+<text x="16" y="50" class="note">NOAA GEFS · Lee, Milton and Beryl · 31 members</text>
+<path d="M16 64H344" class="track"/>
+<text x="16" y="89" class="label">After every member update</text>
+<text x="16" y="110" class="note">9,207 scores · one tick per score in a cycle</text>
+<defs><clipPath id="share-progress"><rect class="reveal" x="16" y="117" width="328" height="10"/></clipPath></defs>
+<g clip-path="url(#share-progress)" stroke="#315BFF" stroke-width="2"><path d="M18.0 119v6 M28.8 119v6 M39.6 119v6 M50.4 119v6 M61.2 119v6 M72.0 119v6 M82.8 119v6 M93.6 119v6 M104.4 119v6 M115.2 119v6 M126.0 119v6 M136.8 119v6 M147.6 119v6 M158.4 119v6 M169.2 119v6 M180.0 119v6 M190.8 119v6 M201.6 119v6 M212.4 119v6 M223.2 119v6 M234.0 119v6 M244.8 119v6 M255.6 119v6 M266.4 119v6 M277.2 119v6 M288.0 119v6 M298.8 119v6 M309.6 119v6 M320.4 119v6 M331.2 119v6 M342.0 119v6"/></g>
+<text x="16" y="147" class="note">RecastCRPS</text>
+<text x="344" y="147" class="value right">0.678 µs/update</text>
+<path d="M16 156H344" class="track"/>
+<rect x="16" y="154" width="277.851" height="4" fill="#315BFF"/>
+<text x="16" y="178" class="note">scoringrules Numba batch</text>
+<text x="344" y="178" class="value right">0.697 µs/update</text>
+<path d="M16 187H344" class="track"/>
+<rect x="16" y="185" width="285.604" height="4" fill="#141619"/>
+<text x="16" y="207" class="value">0</text><text x="344" y="207" class="value right">0.8 µs/update</text>
+<path d="M16 219H344" class="track"/>
+<text x="16" y="245" class="label">After the complete forecast</text>
+<text x="16" y="266" class="note">297 scores · one score after all 31 members</text>
+<path d="M18 275H342" class="track"/><path d="M342 272v6" stroke="#315BFF" stroke-width="2"/>
+<text x="16" y="298" class="note">RecastCRPS</text>
+<text x="344" y="298" class="value right">17.517 µs/cycle</text>
+<path d="M16 307H344" class="track"/>
+<rect x="16" y="305" width="287.281" height="4" fill="#315BFF"/>
+<text x="16" y="329" class="note">scoringrules Numba batch</text>
+<text x="344" y="329" class="value right">5.380 µs/cycle</text>
+<path d="M16 338H344" class="track"/>
+<rect x="16" y="336" width="88.226" height="4" fill="#141619"/>
+<text x="16" y="358" class="value">0</text><text x="344" y="358" class="value right">20 µs/cycle</text>
+<path d="M16 371H344" class="track"/>
+<text x="16" y="392" class="note">Median of 7 replay averages · setup included</text>
+
+</svg></svg>

@@ -3,7 +3,7 @@
   <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom</id>
   <title>PGG Engineering release notes</title>
   <subtitle>Runnable examples and measured results from PGG Engineering.</subtitle>
-  <updated>2026-12-08T16:45:22Z</updated>
+  <updated>2026-12-10T16:15:29Z</updated>
   <author>
     <name>PGG Engineering</name>
     <uri>https://github.com/pgg898200-ship-it</uri>
@@ -11,6 +11,15 @@
   <link rel="self" type="application/atom+xml" href="https://pgg898200-ship-it.github.io/cachepin/releases.atom"/>
   <link rel="alternate" type="text/html" href="https://github.com/pgg898200-ship-it/streamsieve/blob/main/PRODUCTS.md"/>
   <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <entry>
+    <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#recastcrps-scoring-frequency</id>
+    <title>When does a forecast need a new score?</title>
+    <updated>2026-12-10T16:15:29Z</updated>
+    <link rel="alternate" type="text/html" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/"/>
+    <link rel="alternate" type="text/markdown" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/result.md"/>
+    <link rel="related" type="application/json" href="https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.json"/>
+    <summary>On three NOAA storms, RecastCRPS and scoringrules Numba batch took 0.678 and 0.697 microseconds per simulated member submission, including setup. Scoring only the 297 completed forecasts took 17.517 and 5.380 microseconds per cycle. The comparison branch supplies seven trials and checks all 9,207 submission scores.</summary>
+  </entry>
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#recastcrps-missing-members</id>
     <title>Score the forecast members present in a partial GEFS cycle</title>
