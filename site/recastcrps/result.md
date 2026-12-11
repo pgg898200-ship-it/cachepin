@@ -2,13 +2,15 @@
 
 A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl.
 
-![With setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds.](scoring-frequency.svg)
+![On the Xeon, with setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds.](scoring-frequency.svg)
+
+The first figure shows the December 10 Xeon 8370C run.
 
 ## Score each member submission
 
 For each of 32 storm and verifying-time pairs, the first complete forecast initialized the ensemble. The next 297 complete forecasts supplied **9,207 member submissions**, including 471 unchanged winds. RecastCRPS replaced one named member and returned its score immediately. A batch calculation constructed the intermediate forecasts and scored each group together after its submissions were available.
 
-Including setup, RecastCRPS took 0.678 µs per submission and Numba batch took 0.697 µs. Their seven run averages overlapped (0.603–0.746 and 0.687–0.813 µs respectively). With setup excluded, the score loops took 0.279 and 0.273 µs per submission. Calling the public scoringrules Numba API separately for each submission took 25.667 µs per score with setup excluded.
+On the December 10 Xeon run, including setup, RecastCRPS took 0.678 µs per submission and Numba batch took 0.697 µs. Their seven run averages overlapped (0.603–0.746 and 0.687–0.813 µs respectively). With setup excluded, the score loops took 0.279 and 0.273 µs per submission. Calling the public scoringrules Numba API separately for each submission took 25.667 µs per score with setup excluded.
 
 ## Score only completed cycles
 
@@ -25,6 +27,19 @@ For one score per completed forecast, the methods started from the same lists of
 Both columns include setup. Each value is the median of seven whole-replay averages after a warm-up on one pinned Intel Xeon Platinum 8370C core. Setup includes the 4,097-value support and initial members for RecastCRPS, or construction of the intermediate matrices for the per-submission batch. Disk I/O and compilation are excluded. Individual request latencies were not measured.
 
 The archives contain complete forecast snapshots in integer knots. The replay simulates within-cycle arrival in CSV column order. All five methods agreed within 10⁻¹⁰ knots for the scored cases. For cycles with missing members, use the [separate xskillscore replay](https://github.com/pgg898200-ship-it/streamsieve/blob/dd2373fcaea58aae7f868d57d78098e9684f2b65/integrations/recastcrps/examples/README.md#score-forecasts-with-missing-members-in-xskillscore).
+
+## The same forecasts on ARM64
+
+On December 11, PGG ran the same scoring script, fixtures and dependency versions on one pinned Arm Neoverse-N2 core. RecastCRPS installed from the hash-checked CPython 3.12 ARM64 wheel. One snapshot initialized each of the 32 ensembles. As on the Xeon, all 9,207 intermediate RecastCRPS scores matched the NumPy batch reference exactly.
+
+
+| Neoverse-N2 method | Each submission (µs/update) | Completed only (µs/cycle) |
+| --- | ---: | ---: |
+| RecastCRPS | 0.662 | 15.406 |
+| scoringrules Numba, one API call per score | 17.063 | 19.704 |
+| scoringrules Numba, batch | 0.843 | 4.052 |
+
+The columns include setup and report medians of seven whole-replay averages after warm-up. When each submission needed an immediate answer, RecastCRPS took 0.662 µs and a separate scoringrules Numba API call took 17.063 µs per submission. For a verifier with all 31 winds available, the Numba batch took 4.052 µs per completed cycle against RecastCRPS’s 15.406. These are results on two specific hosts. [ARM64 timing trials](https://github.com/pgg898200-ship-it/streamsieve/blob/c5ca8507fd403e4bcecab34e41e7960617cc6748/integrations/recastcrps/verification/2026-12-11/arm64/storm_revisions.json) · [CPU details](https://github.com/pgg898200-ship-it/streamsieve/blob/c5ca8507fd403e4bcecab34e41e7960617cc6748/integrations/recastcrps/verification/2026-12-11/arm64/lscpu.txt) · [Public verification job](https://github.com/pgg898200-ship-it/streamsieve/actions/runs/48809628508/job/150069221548)
 
 ## Run the comparison
 
@@ -44,5 +59,7 @@ cpu=$(python -c 'import os; print(min(os.sched_getaffinity(0)))')
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 taskset -c "$cpu" python comparison/storm_revisions.py > replay.json
 python -c 'import json; d=json.load(open("replay.json")); print(d["panels"], d["revisions"], d["completed_cycle_comparison"]["cycles"])'
 ```
+
+For a disconnected x86-64 worker, [stage the wheel and run the standard-library forecast replay](https://github.com/pgg898200-ship-it/streamsieve/blob/c2fe78046ed66d70b3e3091e872195c207f86f74/integrations/recastcrps/README.md#install-on-an-offline-x86-64-linux-worker). The tested offline replay scored 353 complete and partial cycles across the three storms. The five-method timing comparison above also requires the scoringrules, NumPy and Numba dependencies.
 
 The December 10 measurement comes from the pinned comparison branch. It builds on the Beryl fixtures proposed in PR #18. [Benchmark source](https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.py) · [Seven timing trials and versions](https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.json) · [Forecast data and attribution](https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/replay/README.md) · [Beryl fixture PR](https://github.com/pgg898200-ship-it/streamsieve/pull/18)

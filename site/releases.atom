@@ -3,7 +3,7 @@
   <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom</id>
   <title>PGG Engineering release notes</title>
   <subtitle>Runnable examples and measured results from PGG Engineering.</subtitle>
-  <updated>2026-12-10T16:15:29Z</updated>
+  <updated>2026-12-11T16:15:19Z</updated>
   <author>
     <name>PGG Engineering</name>
     <uri>https://github.com/pgg898200-ship-it</uri>
@@ -14,11 +14,12 @@
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#recastcrps-scoring-frequency</id>
     <title>When does a forecast need a new score?</title>
-    <updated>2026-12-10T16:15:29Z</updated>
+    <updated>2026-12-11T16:15:19Z</updated>
     <link rel="alternate" type="text/html" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/"/>
     <link rel="alternate" type="text/markdown" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/result.md"/>
     <link rel="related" type="application/json" href="https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.json"/>
-    <summary>On three NOAA storms, RecastCRPS and scoringrules Numba batch took 0.678 and 0.697 microseconds per simulated member submission, including setup. Scoring only the 297 completed forecasts took 17.517 and 5.380 microseconds per cycle. The comparison branch supplies seven trials and checks all 9,207 submission scores.</summary>
+    <link rel="related" title="ARM64 timing trials" type="application/json" href="https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/c5ca8507fd403e4bcecab34e41e7960617cc6748/integrations/recastcrps/verification/2026-12-11/arm64/storm_revisions.json"/>
+    <summary>On the Xeon replay of three NOAA storms, RecastCRPS and scoringrules Numba batch took 0.678 and 0.697 microseconds per simulated member submission, including setup. Scoring only the 297 completed forecasts took 17.517 and 5.380 microseconds per cycle. A second seven-trial replay on Arm Neoverse-N2 measured 0.662 and 0.843 microseconds per submission, or 15.406 and 4.052 per completed cycle, for the same two methods.</summary>
   </entry>
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#recastcrps-missing-members</id>
