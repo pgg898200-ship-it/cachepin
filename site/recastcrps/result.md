@@ -1,6 +1,6 @@
 # When does a forecast need a new score?
 
-A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl.
+A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. [Replay all 353 cycles offline](#replay-all-353-cycles-offline) or [time both scoring schedules](#run-the-comparison).
 
 ![On the Xeon, with setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds.](scoring-frequency.svg)
 
@@ -26,7 +26,7 @@ For one score per completed forecast, the methods started from the same lists of
 
 Both columns include setup. Each value is the median of seven whole-replay averages after a warm-up on one pinned Intel Xeon Platinum 8370C core. Setup includes the 4,097-value support and initial members for RecastCRPS, or construction of the intermediate matrices for the per-submission batch. Disk I/O and compilation are excluded. Individual request latencies were not measured.
 
-The archives contain complete forecast snapshots in integer knots. The replay simulates within-cycle arrival in CSV column order. All five methods agreed within 10⁻¹⁰ knots for the scored cases. For cycles with missing members, use the [separate xskillscore replay](https://github.com/pgg898200-ship-it/streamsieve/blob/dd2373fcaea58aae7f868d57d78098e9684f2b65/integrations/recastcrps/examples/README.md#score-forecasts-with-missing-members-in-xskillscore).
+The archives contain complete forecast snapshots in integer knots. The replay simulates within-cycle arrival in CSV column order. All five methods agreed within 10⁻¹⁰ knots for the scored cases. For cycles with missing members, use the [separate xskillscore replay](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/examples/README.md#score-forecasts-with-missing-members-in-xskillscore).
 
 ## The same forecasts on ARM64
 
@@ -39,16 +39,33 @@ On December 11, PGG ran the same scoring script, fixtures and dependency version
 | scoringrules Numba, one API call per score | 17.063 | 19.704 |
 | scoringrules Numba, batch | 0.843 | 4.052 |
 
-The columns include setup and report medians of seven whole-replay averages after warm-up. When each submission needed an immediate answer, RecastCRPS took 0.662 µs and a separate scoringrules Numba API call took 17.063 µs per submission. For a verifier with all 31 winds available, the Numba batch took 4.052 µs per completed cycle against RecastCRPS’s 15.406. These are results on two specific hosts. [ARM64 timing trials](https://github.com/pgg898200-ship-it/streamsieve/blob/c5ca8507fd403e4bcecab34e41e7960617cc6748/integrations/recastcrps/verification/2026-12-11/arm64/storm_revisions.json) · [CPU details](https://github.com/pgg898200-ship-it/streamsieve/blob/c5ca8507fd403e4bcecab34e41e7960617cc6748/integrations/recastcrps/verification/2026-12-11/arm64/lscpu.txt) · [Public verification job](https://github.com/pgg898200-ship-it/streamsieve/actions/runs/48809628508/job/150069221548)
+The columns include setup and report medians of seven whole-replay averages after warm-up. When each submission needed an immediate answer, RecastCRPS took 0.662 µs and a separate scoringrules Numba API call took 17.063 µs per submission. For a verifier with all 31 winds available, the Numba batch took 4.052 µs per completed cycle against RecastCRPS’s 15.406. These are results on two specific hosts. [ARM64 timing trials](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/verification/2026-12-11/arm64/storm_revisions.json) · [CPU details](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/verification/2026-12-11/arm64/lscpu.txt) · [Public verification job](https://github.com/pgg898200-ship-it/streamsieve/actions/runs/48809628508/job/150069221548)
+
+## Replay all 353 cycles offline
+
+[Download the GEFS replay ZIP](https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/offline/recastcrps-0.1.0-gefs.zip) on a connected machine, then copy the 62,892-byte archive to the Linux worker. It includes six NOAA-derived forecast tables, the scoring script, and hash-pinned RecastCRPS 0.1.0 wheels for x86-64 and ARM64. Use CPython 3.12 with venv and pip, and glibc 2.24 or newer.
+
+From the directory containing the ZIP, verify the release digest and run the bundled replay:
+
+```sh
+echo '9c72b29060499e127380f0d652abc1abd3b24d69dcbd4e6270095b70f2804971  recastcrps-0.1.0-gefs.zip' | sha256sum -c -
+python3.12 -m zipfile -e recastcrps-0.1.0-gefs.zip .
+cd recastcrps-gefs
+python3.12 -m venv env
+env/bin/python -m pip --isolated install --no-cache-dir --disable-pip-version-check --no-index --only-binary=:all: --find-links=wheels --require-hashes -r requirements.txt
+env/bin/python replay/partial_cycles.py
+```
+
+Expect 132 Lee cycles, 63 Milton cycles and 158 Beryl cycles. The 24 incomplete cycles account for 672 active-member withdrawal checks and 72 absent slots. The script compares scores against a direct pairwise calculation using Python’s standard library. [Archive contents and data provenance](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/offline/README.md)
 
 ## Run the comparison
 
-Start in an empty directory on x86-64 or ARM64 Linux with glibc 2.24 or newer, CPython 3.12, Git and taskset. The command installs the hash-checked RecastCRPS 0.1.0 wheel and scoringrules 0.12.0, then writes the individual timing trials to `replay.json`. The final line prints `32 9207 297` for initialized ensembles, member submissions and completed cycles.
+To measure the five scoring methods, start in an empty directory on x86-64 or ARM64 Linux with glibc 2.24 or newer, CPython 3.12, Git and taskset. The command installs the hash-checked RecastCRPS 0.1.0 wheel and scoringrules 0.12.0, then writes the individual timing trials to `replay.json`. The final line prints `32 9207 297` for initialized ensembles, member submissions and completed cycles.
 
 ```sh
 git init -q storm-replay
 cd storm-replay
-git fetch -q --depth=1 https://github.com/pgg898200-ship-it/streamsieve.git 603ebc60f7db55d71ecc9c3d4364dd9e278b350f
+git fetch -q --depth=1 https://github.com/pgg898200-ship-it/streamsieve.git 72953f60ead5431551d407effa154ec360cdadc7
 git checkout -q --detach FETCH_HEAD
 cd integrations/recastcrps
 python3.12 -m venv .venv
@@ -60,6 +77,4 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 taskset -c "$cpu" p
 python -c 'import json; d=json.load(open("replay.json")); print(d["panels"], d["revisions"], d["completed_cycle_comparison"]["cycles"])'
 ```
 
-For a disconnected x86-64 worker, [stage the wheel and run the standard-library forecast replay](https://github.com/pgg898200-ship-it/streamsieve/blob/c2fe78046ed66d70b3e3091e872195c207f86f74/integrations/recastcrps/README.md#install-on-an-offline-x86-64-linux-worker). The tested offline replay scored 353 complete and partial cycles across the three storms. The five-method timing comparison above also requires the scoringrules, NumPy and Numba dependencies.
-
-The December 10 measurement comes from the pinned comparison branch. It builds on the Beryl fixtures proposed in PR #18. [Benchmark source](https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.py) · [Seven timing trials and versions](https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/comparison/storm_revisions.json) · [Forecast data and attribution](https://github.com/pgg898200-ship-it/streamsieve/blob/603ebc60f7db55d71ecc9c3d4364dd9e278b350f/integrations/recastcrps/replay/README.md) · [Beryl fixture PR](https://github.com/pgg898200-ship-it/streamsieve/pull/18)
+The pinned default-branch revision includes all three storm fixtures, the offline kit, and both machines’ timing records. [Benchmark source](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/comparison/storm_revisions.py) · [Seven Xeon timing trials and versions](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/comparison/storm_revisions.json) · [Forecast data and attribution](https://github.com/pgg898200-ship-it/streamsieve/blob/58c960c3b1926e2dd0b65fa2c8bbd601c580756d/integrations/recastcrps/replay/README.md#score-cycles-with-missing-members)
