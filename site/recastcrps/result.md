@@ -1,6 +1,6 @@
 # When does a forecast need a new score?
 
-A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. [Replay all 353 cycles offline](#replay-all-353-cycles-offline) or [time both scoring schedules](#run-the-comparison).
+A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. [Replay all 353 cycles offline](#replay-all-353-cycles-offline), [time both scoring schedules](#run-the-comparison) or [test unequal member weights](#what-changes-when-one-member-has-twice-the-weight).
 
 ![On the Xeon, with setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds.](scoring-frequency.svg)
 
@@ -78,3 +78,27 @@ python -c 'import json; d=json.load(open("replay.json")); print(d["panels"], d["
 ```
 
 The pinned default-branch revision includes all three storm fixtures, the offline kit, and both machines’ timing records. [Benchmark source](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/comparison/storm_revisions.py) · [Seven Xeon timing trials and versions](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/comparison/storm_revisions.json) · [Forecast data and attribution](https://github.com/pgg898200-ship-it/streamsieve/blob/58c960c3b1926e2dd0b65fa2c8bbd601c580756d/integrations/recastcrps/replay/README.md#score-cycles-with-missing-members)
+
+## What changes when one member has twice the weight?
+
+Across 329 complete Lee, Milton and Beryl forecast cycles, giving the GEFS control member (AC00) mass two and each of the 30 other members mass one lowered empirical CRPS in 135 cycles and raised it in 194. No cycle tied within 10⁻¹⁰ knots. These are retrospective scores against observed wind, in knots. The weights are illustrative.
+
+The biggest change was −0.796092 knots for Beryl’s June 29, 2024, 12 UTC forecast verifying July 1 at 12 UTC. Doubling AC00’s weight moved the score from 45.939646 to 45.143555 knots.
+
+From an empty directory on CPython 3.12 Linux (x86-64 or ARM64, glibc 2.24 or newer), install the matching wheel from the checkout’s offline kit. The example checks the full ensemble and each single-member withdrawal against xskillscore. Withdrawing a member removes its probability mass and renormalizes the remaining members.
+
+```sh
+git init -q weighted-gefs
+cd weighted-gefs
+git fetch -q --depth=1 https://github.com/pgg898200-ship-it/streamsieve.git 0c10f92a4d76594443fc7b7d86938f4432a58cf7
+git checkout -q --detach FETCH_HEAD
+cd integrations/recastcrps
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m zipfile -e offline/recastcrps-0.1.0-gefs.zip .
+python -m pip install --no-index --only-binary=:all: --find-links=recastcrps-gefs/wheels --require-hashes -r recastcrps-gefs/requirements.txt
+python -m pip install 'xskillscore==0.0.29'
+python examples/xskillscore_withdrawals.py --control-weight 2
+```
+
+The script checks 10,528 scores. [Weighted example and storm results](https://github.com/pgg898200-ship-it/streamsieve/blob/0c10f92a4d76594443fc7b7d86938f4432a58cf7/integrations/recastcrps/examples/README.md#give-the-control-member-double-weight) · [xskillscore member weights](https://xskillscore.readthedocs.io/en/stable/api/xskillscore.crps_ensemble.html)
