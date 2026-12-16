@@ -58,6 +58,28 @@ env/bin/python replay/partial_cycles.py
 
 Expect 132 Lee cycles, 63 Milton cycles and 158 Beryl cycles. The 24 incomplete cycles account for 672 active-member withdrawal checks and 72 absent slots. The script compares scores against a direct pairwise calculation using Python’s standard library. [Archive contents and data provenance](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/offline/README.md)
 
+## Withdraw a weighted member from an incomplete forecast
+
+Give the control member (AC00) twice the mass of each perturbed member. AC00 was absent from two partial Lee forecasts, so each reported member had mass one in those cycles. Withdrawing a reported member redistributes its probability among those remaining. Withdrawing an absent member returns no score (Python `None`).
+
+Across 353 Lee, Milton and Beryl forecast cycles, RecastCRPS 0.1.0 agreed with a weighted empirical CDF calculation on 11,224 scores within 10⁻¹⁰ knots. The 329 complete cycles accounted for 10,528 scores. The 24 incomplete cycles contributed 696 scores (24 full forecasts and 672 active-member withdrawals), plus 72 absent-member withdrawals that returned `None`. These counts check the scoring calculation with illustrative weights.
+
+On a connected machine, download the companion script alongside the [replay ZIP](#replay-all-353-cycles-offline) and verify the script digest. Copy both files to the worker.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/a274b02afcbbdbf5c7cac3277c812952893f65da/integrations/recastcrps/replay/weighted_withdrawals.py -o weighted_withdrawals.py
+echo 'c4c16704c3421f5a676c37a0f95f45b1faa1800e8b7e937ea004b24fae4ebbe2  weighted_withdrawals.py' | sha256sum -c -
+```
+
+Follow the ZIP setup above. From inside the extracted `recastcrps-gefs` directory, use its existing environment and fixtures. This step runs offline.
+
+```sh
+cp ../weighted_withdrawals.py replay/
+env/bin/python replay/weighted_withdrawals.py --control-weight 2
+```
+
+For Lee, Milton and Beryl respectively, the script reports 212, 60 and 424 partial-panel scores, and 44, 4 and 24 absent slots. [Replay source and per-storm counts](https://github.com/pgg898200-ship-it/streamsieve/blob/1a51865810ddc0aabdb06090d6034f86f6b07361/integrations/recastcrps/replay/README.md#check-weighted-withdrawals-on-complete-and-partial-forecasts)
+
 ## Run the comparison
 
 To measure the five scoring methods, start in an empty directory on x86-64 or ARM64 Linux with glibc 2.24 or newer, CPython 3.12, Git and taskset. The command installs the hash-checked RecastCRPS 0.1.0 wheel and scoringrules 0.12.0, then writes the individual timing trials to `replay.json`. The final line prints `32 9207 297` for initialized ensembles, member submissions and completed cycles.
