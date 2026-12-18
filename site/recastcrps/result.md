@@ -1,6 +1,6 @@
 # When does a forecast need a new score?
 
-A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. [Replay all 353 cycles offline](#replay-all-353-cycles-offline), [time both scoring schedules](#run-the-comparison) or [test unequal member weights](#what-changes-when-one-member-has-twice-the-weight).
+A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. [Replay all 353 cycles offline](#replay-all-353-cycles-offline), [time both scoring schedules](#run-the-comparison), [test unequal member weights](#what-changes-when-one-member-has-twice-the-weight), or [generate the Otis forecasts from NOAA](#score-hurricane-otis-from-noaa-forecast-files).
 
 ![On the Xeon, with setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds.](scoring-frequency.svg)
 
@@ -79,6 +79,36 @@ env/bin/python replay/weighted_withdrawals.py --control-weight 2
 ```
 
 For Lee, Milton and Beryl respectively, the script reports 212, 60 and 424 partial-panel scores, and 44, 4 and 24 absent slots. [Replay source and per-storm counts](https://github.com/pgg898200-ship-it/streamsieve/blob/1a51865810ddc0aabdb06090d6034f86f6b07361/integrations/recastcrps/replay/README.md#check-weighted-withdrawals-on-complete-and-partial-forecasts)
+
+## Score Hurricane Otis from NOAA forecast files
+
+For five daily 12 UTC verification times from October 21–25, 2023, NOAA’s eastern Pacific GEFS files contain 45 complete forecasts and 14 partial forecasts. One of the 60 candidate cycles had no usable panel. Among the 59 scored cycles, retaining missing members’ previous winds changed the equal-weight score in 10.
+
+The largest change came from the October 24 18 UTC forecast verifying October 25 at 12 UTC, when the observed wind was 85 knots. Its 30 reported members scored 53.840000 knots. Adding AP26’s previous wind of 16 knots from six hours earlier raised the score to 54.202914 knots, a difference of +0.362914 knots.
+
+![30 reported winds scored 53.840000 knots. Including the stale AP26 wind gave 31 members and 54.202914 knots.](otis-ap26.svg)
+
+A separate weighted replay gives the control member mass two and each perturbed member mass one. All 1,869 full-forecast and single-member withdrawal scores (1,440 on complete forecasts and 429 on partial forecasts) agreed with the empirical CDF calculation. Withdrawing an absent member returned no score in 19 cases.
+
+From an empty directory with Git and CPython 3.12 on x86-64 or ARM64 Linux (glibc 2.24 or newer), install the hash-checked wheel and generate the two Otis CSVs from NOAA. The last two commands can run offline with the generated CSVs.
+
+```sh
+git init -q otis-replay
+cd otis-replay
+git fetch -q --depth=1 https://github.com/pgg898200-ship-it/streamsieve.git 8294abe7348dd0be0da0514a52b9a1b6bae0a26b
+git checkout -q --detach FETCH_HEAD
+cd integrations/recastcrps
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m zipfile -e offline/recastcrps-0.1.0-gefs.zip .
+python -m pip install --no-index --only-binary=:all: --find-links=recastcrps-gefs/wheels --require-hashes -r recastcrps-gefs/requirements.txt
+python replay/extract_lee.py --storm otis --output-dir otis-data
+python replay/extract_lee.py --storm otis --partial-only --output-dir otis-data
+python replay/weighted_withdrawals.py --replay-dir otis-data --control-weight 2 otis
+python replay/partial_cycles.py --replay-dir otis-data otis
+```
+
+[NOAA source decks, CSV digests and per-cycle checks](https://github.com/pgg898200-ship-it/streamsieve/blob/8294abe7348dd0be0da0514a52b9a1b6bae0a26b/integrations/recastcrps/replay/README.md#replay-hurricane-otis-from-noaa-forecast-files)
 
 ## Run the comparison
 

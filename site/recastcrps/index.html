@@ -23,7 +23,7 @@ code,td:nth-child(n+2){font-family:'IBM Plex Mono',monospace;font-size:.89em}pre
 table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,2vw,1rem)}th,td{padding:.45em .2em;border-bottom:1px solid #dadde1;text-align:right}th:first-child,td:first-child{text-align:left}a:focus-visible,pre:focus-visible{outline:2px solid #315bff}footer{border-top:1px solid #dadde1;padding:1rem 0}
 </style></head><body><nav><a href="../tools/#recastcrps">Tool directory</a> / RecastCRPS</nav><main>
 <h1 id="when-does-a-forecast-need-a-new-score">When does a forecast need a new score?</h1>
-<p>A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. <a href="#replay-all-353-cycles-offline">Replay all 353 cycles offline</a>, <a href="#run-the-comparison">time both scoring schedules</a> or <a href="#what-changes-when-one-member-has-twice-the-weight">test unequal member weights</a>.</p>
+<p>A live verifier may need an updated continuous ranked probability score (CRPS) after one ensemble member changes. An archive job can wait until a forecast cycle is complete. This replay compares both decisions on 31-member NOAA GEFS forecasts for Hurricanes Lee, Milton and Beryl. <a href="#replay-all-353-cycles-offline">Replay all 353 cycles offline</a>, <a href="#run-the-comparison">time both scoring schedules</a>, <a href="#what-changes-when-one-member-has-twice-the-weight">test unequal member weights</a>, or <a href="#score-hurricane-otis-from-noaa-forecast-files">generate the Otis forecasts from NOAA</a>.</p>
 <p><img src="scoring-frequency.svg" alt="On the Xeon, with setup included, RecastCRPS took 0.678 microseconds per member submission and scoringrules Numba batch took 0.697. Per completed forecast cycle the same methods took 17.517 and 5.380 microseconds." /></p>
 <p>The first figure shows the December 10 Xeon 8370C run.</p>
 <h2 id="score-each-member-submission">Score each member submission</h2>
@@ -118,6 +118,26 @@ echo &#x27;c4c16704c3421f5a676c37a0f95f45b1faa1800e8b7e937ea004b24fae4ebbe2  wei
 <pre class="sh" tabindex="0"><code>cp ../weighted_withdrawals.py replay/
 env/bin/python replay/weighted_withdrawals.py --control-weight 2</code></pre>
 <p>For Lee, Milton and Beryl respectively, the script reports 212, 60 and 424 partial-panel scores, and 44, 4 and 24 absent slots. <a href="https://github.com/pgg898200-ship-it/streamsieve/blob/1a51865810ddc0aabdb06090d6034f86f6b07361/integrations/recastcrps/replay/README.md#check-weighted-withdrawals-on-complete-and-partial-forecasts">Replay source and per-storm counts</a></p>
+<h2 id="score-hurricane-otis-from-noaa-forecast-files">Score Hurricane Otis from NOAA forecast files</h2>
+<p>For five daily 12 UTC verification times from October 21–25, 2023, NOAA’s eastern Pacific GEFS files contain 45 complete forecasts and 14 partial forecasts. One of the 60 candidate cycles had no usable panel. Among the 59 scored cycles, retaining missing members’ previous winds changed the equal-weight score in 10.</p>
+<p>The largest change came from the October 24 18 UTC forecast verifying October 25 at 12 UTC, when the observed wind was 85 knots. Its 30 reported members scored 53.840000 knots. Adding AP26’s previous wind of 16 knots from six hours earlier raised the score to 54.202914 knots, a difference of +0.362914 knots.</p>
+<object type="image/svg+xml" data="otis-ap26.svg" aria-label="30 reported winds scored 53.840000 knots. Including the stale AP26 wind gave 31 members and 54.202914 knots." style="display:block;width:100%;max-width:360px;aspect-ratio:360/219;margin:1rem auto"><a href="otis-ap26.svg">Otis member slots and scores</a></object>
+<p>A separate weighted replay gives the control member mass two and each perturbed member mass one. All 1,869 full-forecast and single-member withdrawal scores (1,440 on complete forecasts and 429 on partial forecasts) agreed with the empirical CDF calculation. Withdrawing an absent member returned no score in 19 cases.</p>
+<p>From an empty directory with Git and CPython 3.12 on x86-64 or ARM64 Linux (glibc 2.24 or newer), install the hash-checked wheel and generate the two Otis CSVs from NOAA. The last two commands can run offline with the generated CSVs.</p>
+<pre class="sh" tabindex="0"><code>git init -q otis-replay
+cd otis-replay
+git fetch -q --depth=1 https://github.com/pgg898200-ship-it/streamsieve.git 8294abe7348dd0be0da0514a52b9a1b6bae0a26b
+git checkout -q --detach FETCH_HEAD
+cd integrations/recastcrps
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m zipfile -e offline/recastcrps-0.1.0-gefs.zip .
+python -m pip install --no-index --only-binary=:all: --find-links=recastcrps-gefs/wheels --require-hashes -r recastcrps-gefs/requirements.txt
+python replay/extract_lee.py --storm otis --output-dir otis-data
+python replay/extract_lee.py --storm otis --partial-only --output-dir otis-data
+python replay/weighted_withdrawals.py --replay-dir otis-data --control-weight 2 otis
+python replay/partial_cycles.py --replay-dir otis-data otis</code></pre>
+<p><a href="https://github.com/pgg898200-ship-it/streamsieve/blob/8294abe7348dd0be0da0514a52b9a1b6bae0a26b/integrations/recastcrps/replay/README.md#replay-hurricane-otis-from-noaa-forecast-files">NOAA source decks, CSV digests and per-cycle checks</a></p>
 <h2 id="run-the-comparison">Run the comparison</h2>
 <p>To measure the five scoring methods, start in an empty directory on x86-64 or ARM64 Linux with glibc 2.24 or newer, CPython 3.12, Git and taskset. The command installs the hash-checked RecastCRPS 0.1.0 wheel and scoringrules 0.12.0, then writes the individual timing trials to <code>replay.json</code>. The final line prints <code>32 9207 297</code> for initialized ensembles, member submissions and completed cycles.</p>
 <pre class="sh"><code>git init -q storm-replay

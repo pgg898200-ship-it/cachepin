@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="219" viewBox="0 0 360 219" role="img" aria-labelledby="otis-title otis-desc">
+  <title id="otis-title">Otis forecast with one missing wind estimate</title>
+  <desc id="otis-desc">Each rectangle is one GEFS member. AP26 was absent from the October 24 18 UTC forecast. Its previous wind was 16 knots. The 30 reported members scored 53.840000 knots. Carrying AP26 forward gave 54.202914 knots, an increase of 0.362914 knots. Both scores use equal member weights.</desc>
+  <style>
+    @font-face{font-family:'Instrument Sans';src:url('../tools/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700}
+    @font-face{font-family:'IBM Plex Mono';src:url('../tools/fonts/ibm-plex-mono.woff2') format('woff2')}
+    .otis-label{fill:#141619;font:600 17px 'Instrument Sans',Arial,sans-serif}
+    .otis-value{fill:#141619;font:14px 'IBM Plex Mono',monospace}
+    @media (prefers-reduced-motion:no-preference){.otis-added{animation:otis-appear 800ms ease-out 1} @keyframes otis-appear{from{opacity:0}to{opacity:1}}}
+  </style>
+  <rect width="360" height="219" fill="#FAFAFA"/>
+  <text x="16" y="25" class="otis-label">30 reported members</text>
+    <rect x="16.0" y="38" width="8" height="12" fill="#141619"><title>AC00: 16 kn</title></rect>
+    <rect x="26.7" y="38" width="8" height="12" fill="#141619"><title>AP01: 27 kn</title></rect>
+    <rect x="37.4" y="38" width="8" height="12" fill="#141619"><title>AP02: 16 kn</title></rect>
+    <rect x="48.1" y="38" width="8" height="12" fill="#141619"><title>AP03: 25 kn</title></rect>
+    <rect x="58.8" y="38" width="8" height="12" fill="#141619"><title>AP04: 21 kn</title></rect>
+    <rect x="69.5" y="38" width="8" height="12" fill="#141619"><title>AP05: 21 kn</title></rect>
+    <rect x="80.2" y="38" width="8" height="12" fill="#141619"><title>AP06: 20 kn</title></rect>
+    <rect x="90.9" y="38" width="8" height="12" fill="#141619"><title>AP07: 24 kn</title></rect>
+    <rect x="101.6" y="38" width="8" height="12" fill="#141619"><title>AP08: 36 kn</title></rect>
+    <rect x="112.3" y="38" width="8" height="12" fill="#141619"><title>AP09: 18 kn</title></rect>
+    <rect x="123.0" y="38" width="8" height="12" fill="#141619"><title>AP10: 19 kn</title></rect>
+    <rect x="133.7" y="38" width="8" height="12" fill="#141619"><title>AP11: 17 kn</title></rect>
+    <rect x="144.4" y="38" width="8" height="12" fill="#141619"><title>AP12: 34 kn</title></rect>
+    <rect x="155.1" y="38" width="8" height="12" fill="#141619"><title>AP13: 14 kn</title></rect>
+    <rect x="165.8" y="38" width="8" height="12" fill="#141619"><title>AP14: 19 kn</title></rect>
+    <rect x="176.5" y="38" width="8" height="12" fill="#141619"><title>AP15: 21 kn</title></rect>
+    <rect x="187.2" y="38" width="8" height="12" fill="#141619"><title>AP16: 16 kn</title></rect>
+    <rect x="197.9" y="38" width="8" height="12" fill="#141619"><title>AP17: 14 kn</title></rect>
+    <rect x="208.6" y="38" width="8" height="12" fill="#141619"><title>AP18: 29 kn</title></rect>
+    <rect x="219.3" y="38" width="8" height="12" fill="#141619"><title>AP19: 13 kn</title></rect>
+    <rect x="230.0" y="38" width="8" height="12" fill="#141619"><title>AP20: 30 kn</title></rect>
+    <rect x="240.7" y="38" width="8" height="12" fill="#141619"><title>AP21: 48 kn</title></rect>
+    <rect x="251.4" y="38" width="8" height="12" fill="#141619"><title>AP22: 29 kn</title></rect>
+    <rect x="262.1" y="38" width="8" height="12" fill="#141619"><title>AP23: 59 kn</title></rect>
+    <rect x="272.8" y="38" width="8" height="12" fill="#141619"><title>AP24: 18 kn</title></rect>
+    <rect x="283.5" y="38" width="8" height="12" fill="#141619"><title>AP25: 35 kn</title></rect>
+    <rect x="294.2" y="38" width="8" height="12" fill="none" stroke="#141619" stroke-dasharray="2 2"><title>AP26: absent</title></rect>
+    <rect x="304.9" y="38" width="8" height="12" fill="#141619"><title>AP27: 15 kn</title></rect>
+    <rect x="315.6" y="38" width="8" height="12" fill="#141619"><title>AP28: 37 kn</title></rect>
+    <rect x="326.3" y="38" width="8" height="12" fill="#141619"><title>AP29: 23 kn</title></rect>
+    <rect x="337.0" y="38" width="8" height="12" fill="#141619"><title>AP30: 46 kn</title></rect>
+  <text x="16" y="73" class="otis-value">AP26 absent</text>
+  <text x="344" y="73" class="otis-value" text-anchor="end">53.840000 kn</text>
+  <path d="M16 88H345" stroke="#DADDE1"/>
+  <text x="16" y="115" class="otis-label">Add the previous AP26 wind</text>
+    <rect x="16.0" y="128" width="8" height="12" fill="#141619"><title>AC00: 16 kn</title></rect>
+    <rect x="26.7" y="128" width="8" height="12" fill="#141619"><title>AP01: 27 kn</title></rect>
+    <rect x="37.4" y="128" width="8" height="12" fill="#141619"><title>AP02: 16 kn</title></rect>
+    <rect x="48.1" y="128" width="8" height="12" fill="#141619"><title>AP03: 25 kn</title></rect>
+    <rect x="58.8" y="128" width="8" height="12" fill="#141619"><title>AP04: 21 kn</title></rect>
+    <rect x="69.5" y="128" width="8" height="12" fill="#141619"><title>AP05: 21 kn</title></rect>
+    <rect x="80.2" y="128" width="8" height="12" fill="#141619"><title>AP06: 20 kn</title></rect>
+    <rect x="90.9" y="128" width="8" height="12" fill="#141619"><title>AP07: 24 kn</title></rect>
+    <rect x="101.6" y="128" width="8" height="12" fill="#141619"><title>AP08: 36 kn</title></rect>
+    <rect x="112.3" y="128" width="8" height="12" fill="#141619"><title>AP09: 18 kn</title></rect>
+    <rect x="123.0" y="128" width="8" height="12" fill="#141619"><title>AP10: 19 kn</title></rect>
+    <rect x="133.7" y="128" width="8" height="12" fill="#141619"><title>AP11: 17 kn</title></rect>
+    <rect x="144.4" y="128" width="8" height="12" fill="#141619"><title>AP12: 34 kn</title></rect>
+    <rect x="155.1" y="128" width="8" height="12" fill="#141619"><title>AP13: 14 kn</title></rect>
+    <rect x="165.8" y="128" width="8" height="12" fill="#141619"><title>AP14: 19 kn</title></rect>
+    <rect x="176.5" y="128" width="8" height="12" fill="#141619"><title>AP15: 21 kn</title></rect>
+    <rect x="187.2" y="128" width="8" height="12" fill="#141619"><title>AP16: 16 kn</title></rect>
+    <rect x="197.9" y="128" width="8" height="12" fill="#141619"><title>AP17: 14 kn</title></rect>
+    <rect x="208.6" y="128" width="8" height="12" fill="#141619"><title>AP18: 29 kn</title></rect>
+    <rect x="219.3" y="128" width="8" height="12" fill="#141619"><title>AP19: 13 kn</title></rect>
+    <rect x="230.0" y="128" width="8" height="12" fill="#141619"><title>AP20: 30 kn</title></rect>
+    <rect x="240.7" y="128" width="8" height="12" fill="#141619"><title>AP21: 48 kn</title></rect>
+    <rect x="251.4" y="128" width="8" height="12" fill="#141619"><title>AP22: 29 kn</title></rect>
+    <rect x="262.1" y="128" width="8" height="12" fill="#141619"><title>AP23: 59 kn</title></rect>
+    <rect x="272.8" y="128" width="8" height="12" fill="#141619"><title>AP24: 18 kn</title></rect>
+    <rect x="283.5" y="128" width="8" height="12" fill="#141619"><title>AP25: 35 kn</title></rect>
+    <rect x="294.2" y="128" width="8" height="12" fill="#315BFF" class="otis-added"><title>AP26: 16 kn from previous cycle</title></rect>
+    <rect x="304.9" y="128" width="8" height="12" fill="#141619"><title>AP27: 15 kn</title></rect>
+    <rect x="315.6" y="128" width="8" height="12" fill="#141619"><title>AP28: 37 kn</title></rect>
+    <rect x="326.3" y="128" width="8" height="12" fill="#141619"><title>AP29: 23 kn</title></rect>
+    <rect x="337.0" y="128" width="8" height="12" fill="#141619"><title>AP30: 46 kn</title></rect>
+  <path d="M298 140v6" stroke="#315BFF"/>
+  <text x="16" y="165" class="otis-value">AP26 = 16 kn</text>
+  <text x="344" y="165" class="otis-value" text-anchor="end">54.202914 kn</text>
+  <path d="M16 181H345" stroke="#DADDE1"/>
+  <text x="16" y="205" class="otis-label">Change in CRPS</text>
+  <text x="344" y="205" class="otis-value" text-anchor="end">+0.362914 kn</text>
+</svg>
