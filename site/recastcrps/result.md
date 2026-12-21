@@ -41,6 +41,37 @@ On December 11, PGG ran the same scoring script, fixtures and dependency version
 
 The columns include setup and report medians of seven whole-replay averages after warm-up. When each submission needed an immediate answer, RecastCRPS took 0.662 µs and a separate scoringrules Numba API call took 17.063 µs per submission. For a verifier with all 31 winds available, the Numba batch took 4.052 µs per completed cycle against RecastCRPS’s 15.406. These are results on two specific hosts. [ARM64 timing trials](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/verification/2026-12-11/arm64/storm_revisions.json) · [CPU details](https://github.com/pgg898200-ship-it/streamsieve/blob/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/verification/2026-12-11/arm64/lscpu.txt) · [Public verification job](https://github.com/pgg898200-ship-it/streamsieve/actions/runs/48809628508/job/150069221548)
 
+## Install the corrected source on CPython 3.9
+
+RecastCRPS expects forecast values in integer ticks. On CPython 3.9 the original 0.1.0 source archive accepted 1.9 as 1. In the example below, that changed the score against an observation of 3 from 1.0 to 2.0. The corrected source raises TypeError and keeps the previous forecast of 2, so the score stays 1.0.
+
+Start with CPython 3.9, its development headers and a C++17 compiler. Both distributions report version 0.1.0. To upgrade an existing 3.9 environment, activate it and run the same pip command with --force-reinstall.
+
+```sh
+python3.9 -m venv recast39
+. recast39/bin/activate
+python -m pip install --force-reinstall 'https://codeload.github.com/pgg898200-ship-it/streamsieve/tar.gz/5ab85f76e625e2042414bfe52f8f16ca1fd11f9c#subdirectory=integrations/recastcrps'
+python - <<'PYTHON'
+from recastcrps import Ensemble
+panel = Ensemble(range(5), slots=1)
+panel.set(0, 2)
+try:
+    panel.set(0, 1.9)
+except TypeError as exc:
+    print(type(exc).__name__, exc, sep=": ")
+print(panel.score(3))
+PYTHON
+```
+
+Expected output on CPython 3.9:
+
+```text
+TypeError: 'float' object cannot be interpreted as an integer
+1.0
+```
+
+[Installation guide and supported builds](https://github.com/pgg898200-ship-it/streamsieve/blob/e3005e6437bf28d2a8ca3a8e7f7bc7c01f480f1e/integrations/recastcrps/README.md#try-it)
+
 ## Replay all 353 cycles offline
 
 [Download the GEFS replay ZIP](https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/offline/recastcrps-0.1.0-gefs.zip) on a connected machine, then copy the 62,892-byte archive to the Linux worker. It includes six NOAA-derived forecast tables, the scoring script, and hash-pinned RecastCRPS 0.1.0 wheels for x86-64 and ARM64. Use CPython 3.12 with venv and pip, and glibc 2.24 or newer.

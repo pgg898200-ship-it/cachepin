@@ -3,7 +3,7 @@
   <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom</id>
   <title>PGG Engineering release notes</title>
   <subtitle>Runnable examples and measured results from PGG Engineering.</subtitle>
-  <updated>2026-12-18T16:13:04Z</updated>
+  <updated>2026-12-21T16:18:51Z</updated>
   <author>
     <name>PGG Engineering</name>
     <uri>https://github.com/pgg898200-ship-it</uri>
@@ -14,7 +14,7 @@
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#recastcrps-scoring-frequency</id>
     <title>When does a forecast need a new score?</title>
-    <updated>2026-12-18T16:13:04Z</updated>
+    <updated>2026-12-21T16:18:51Z</updated>
     <link rel="alternate" type="text/html" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/"/>
     <link rel="alternate" type="text/markdown" href="https://pgg898200-ship-it.github.io/cachepin/recastcrps/result.md"/>
     <link rel="related" type="application/json" href="https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/72953f60ead5431551d407effa154ec360cdadc7/integrations/recastcrps/comparison/storm_revisions.json"/>
@@ -23,7 +23,8 @@
     <link rel="related" type="text/html" title="Weighted xskillscore example" href="https://github.com/pgg898200-ship-it/streamsieve/blob/0c10f92a4d76594443fc7b7d86938f4432a58cf7/integrations/recastcrps/examples/README.md#give-the-control-member-double-weight"/>
     <link rel="related" type="text/plain" title="Offline weighted withdrawals" href="https://raw.githubusercontent.com/pgg898200-ship-it/streamsieve/a274b02afcbbdbf5c7cac3277c812952893f65da/integrations/recastcrps/replay/weighted_withdrawals.py"/>
     <link rel="related" type="text/html" title="Generate the Otis forecast files" href="https://github.com/pgg898200-ship-it/streamsieve/blob/8294abe7348dd0be0da0514a52b9a1b6bae0a26b/integrations/recastcrps/replay/README.md#replay-hurricane-otis-from-noaa-forecast-files"/>
-    <summary>On the Xeon replay of three NOAA storms, RecastCRPS and scoringrules Numba batch took 0.678 and 0.697 microseconds per simulated member submission, including setup. Scoring only the 297 completed forecasts took 17.517 and 5.380 microseconds per cycle. A second seven-trial replay on Arm Neoverse-N2 measured 0.662 and 0.843 microseconds per submission, or 15.406 and 4.052 per completed cycle, for the same two methods. A self-contained download now replays 353 forecast cycles offline on supported Linux workers, and the default checkout includes the two-host timing comparison. A weighted xskillscore check across 329 complete forecasts found a lower score in 135 cycles and a higher score in 194 when the control member received double weight. The offline weighted replay checks 11,224 scores across all 353 complete and partial forecasts, with no score on 72 absent-member withdrawals. For Hurricane Otis, retaining an old wind changed 10 of 59 equal-weight forecast scores, by up to 0.362914 knots. The online extractor and offline replay cover this fourth storm separately.</summary>
+    <link rel="related" type="text/html" title="Corrected CPython 3.9 source install" href="https://github.com/pgg898200-ship-it/streamsieve/blob/e3005e6437bf28d2a8ca3a8e7f7bc7c01f480f1e/integrations/recastcrps/README.md#try-it"/>
+    <summary>On CPython 3.9 the pinned source rejects fractional forecast ticks. In the one-member example, the original archive accepted 1.9 as 1 and returned 2.0, while the corrected build rejects the revision and retains the score of 1.0. On the Xeon replay of three NOAA storms, RecastCRPS and scoringrules Numba batch took 0.678 and 0.697 microseconds per simulated member submission, including setup. Scoring only the 297 completed forecasts took 17.517 and 5.380 microseconds per cycle. A second seven-trial replay on Arm Neoverse-N2 measured 0.662 and 0.843 microseconds per submission, or 15.406 and 4.052 per completed cycle, for the same two methods. A self-contained download now replays 353 forecast cycles offline on supported Linux workers, and the default checkout includes the two-host timing comparison. A weighted xskillscore check across 329 complete forecasts found a lower score in 135 cycles and a higher score in 194 when the control member received double weight. The offline weighted replay checks 11,224 scores across all 353 complete and partial forecasts, with no score on 72 absent-member withdrawals. For Hurricane Otis, retaining an old wind changed 10 of 59 equal-weight forecast scores, by up to 0.362914 knots. The online extractor and offline replay cover this fourth storm separately.</summary>
   </entry>
   <entry>
     <id>https://pgg898200-ship-it.github.io/cachepin/releases.atom#recastcrps-missing-members</id>
